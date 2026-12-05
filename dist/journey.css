@@ -251,6 +251,15 @@ body.dark .journey-page {
 .dashboard-shifts .list-row { padding-block: .625rem; }
 .dashboard-shifts .list-row:first-child { padding-block-start: .25rem; }
 .dashboard-shifts > p { margin: .25rem 0 .5rem; color: var(--soft); }
+.dashboard-shifts .list-row:has(.list-copy a:focus-visible) { background: var(--blue-soft); }
+@media (hover: hover) {
+  .dashboard-shifts .list-row:has(.list-copy a:hover) { background: var(--blue-soft); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard-shifts .list-row { transition: background-color .18s ease-out; }
+  [data-availability-day] .day-number { transition: box-shadow .18s ease-out; }
+}
 
 @media (max-width: 660px) {
   .card.dashboard-shift { grid-template-columns: minmax(0, 1fr); }

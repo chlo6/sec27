@@ -160,6 +160,17 @@
 .workspace-actions button { cursor: pointer; font-size: .79rem; color: var(--soft); }
 .workspace-header :is(a,summary,button):focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 
+@media (prefers-reduced-motion: no-preference) {
+  :is(.workspace-discover, .workspace-trigger, .workspace-group > summary, .workspace-destination, .workspace-actions button) {
+    transition: background-color .18s ease-out, border-color .18s ease-out, color .18s ease-out;
+  }
+  .workspace-chevron { transition: transform .18s ease-out; }
+  @media (hover: hover) {
+    .workspace-destination > span:first-child { transition: translate .18s ease-out; }
+    .workspace-destination:hover > span:first-child { translate: 3px; }
+  }
+}
+
 @media (max-width: 650px) {
   .workspace-header-inner { min-height: 58px; gap: 0 5px; padding: 5px 12px; }
   .workspace-primary { gap: 3px; }

@@ -13,7 +13,7 @@ import { opportunityCalendarView } from "./opportunity-calendar.js?v=3";
 import { PUBLIC_CALENDAR_URL } from "./opportunity-feed.js";
 import { TEST_ACCOUNTS, DEMO_PASSWORD, authenticate, loadSession, startSession, endSession } from "./local-session.js?v=1";
 import { installPhotoGaze } from "./photo-gaze.js?v=3";
-import { opportunityGallery, opportunityViewLinks, opportunityPhoto, opportunityPhotoAlt, opportunityIcon } from "./opportunity-gallery.js?v=3";
+import { opportunityGallery, opportunityViewLinks, opportunityPhoto, opportunityPhotoAlt, opportunityIcon } from "./opportunity-gallery.js?v=4";
 import { installOpportunitySwipes } from "./opportunity-swipe.js?v=1";
 import { eventCarousel, installEventCarousel } from "./event-carousel.js?v=2";
 

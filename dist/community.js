@@ -1,14 +1,4 @@
 export const escapeHTML = (value = "") => String(value).replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[character]);
-export function commonNav(role, route, menu = "") {
-  const links = [["dashboard", "Dashboard"], ["explore", "Opportunities"]];
-  return `<header class="service-header"><div class="service-header-inner">
-    <a class="community-brand" href="#/dashboard"><span class="brand-mark" aria-hidden="true">✳</span> CivicShift</a>
-    <nav class="service-links" aria-label="Primary">${links.map(([id, label]) =>
-      `<a href="#/${id}" ${route === id ? 'aria-current="page"' : ""}><span>${label}</span></a>`).join("")}</nav>
-    ${menu}
-  </div></header>`;
-}
-
 export function publishedStoriesByEvent(stories) {
   const byEvent = new Map();
   for (const story of stories) {

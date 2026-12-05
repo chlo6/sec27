@@ -67,7 +67,7 @@ export function installAssistant({getState, runAction}) {
   });
   drawer.addEventListener("close",()=>{
     proposal=null;
-    const target=opener?.isConnected && opener.getClientRects().length ? opener : document.querySelector(".service-menu > summary");
+    const target=opener?.isConnected && !opener.closest("details:not([open])") && opener.getClientRects().length ? opener : document.querySelector(".workspace-menu > summary");
     target?.focus();
   });
   drawer.addEventListener("keydown",event=>{

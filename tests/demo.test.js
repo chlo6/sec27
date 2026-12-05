@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { seedState, migrateState, loadState, persistState, STORAGE_KEY, INITIAL_CLOCK } from '../dist/state.js';
 import { act, eligibility, recommendations, verifiedHours, syncCapacity, reportData, studentCSV, hoursCSV, reportCSV, calendarFile } from '../dist/domain.js';
-import { commonNav, publishedStoriesByEvent } from '../dist/community.js';
+import { publishedStoriesByEvent } from '../dist/community.js';
+import { workspaceNav } from '../dist/navigation.js';
 import { interpretRequest } from '../dist/assistant.js';
 const user = s => s.users.find(u=>u.id===s.activeUser.student);
 const role = (s,value,id) => {s.role=value;if(id)s.activeUser[value]=id;};
@@ -123,8 +124,11 @@ test('cancellation removes future registrations and blocks new signups',()=>{
 });
 test('opportunity details show published stories, and navigation has one discovery link', () => {
  const state = seedState();
- const nav = commonNav('student', 'explore');
- assert.match(nav, /href="#\/explore" aria-current="page"><span>Opportunities<\/span>/);
+ const nav = workspaceNav('student', 'explore');
+ const discovery = [...nav.matchAll(/<a\b([^>]*href="#\/explore"[^>]*)>([\s\S]*?)<\/a>/g)];
+ assert.equal(discovery.length, 1);
+ assert.match(discovery[0][1], /aria-current="page"/);
+ assert.match(discovery[0][2], /Opportunities/);
  assert.doesNotMatch(nav, /#\/community|>Quests</);
  assert.equal(publishedStoriesByEvent(state.stories).get('evt-garden')[0].id, 'story-creek');
  role(state, 'admin');

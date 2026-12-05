@@ -5,10 +5,11 @@ import { staffJourney } from "./staff-journey.js?v=1";
 import { CATEGORIES, DEMO_TODAY, ROLE_LABELS } from "./data.js";
 import { STORAGE_KEY, INITIAL_CLOCK, seedState, loadState, persistState } from "./state.js?v=9";
 import { act, eligibility, canManage, canReviewHour, recommendations, verifiedHours, reportData, studentCSV, hoursCSV, reportCSV, calendarFile } from "./domain.js";
-import { publishedStoriesByEvent, storiesView, commonNav } from "./community.js?v=15";
+import { publishedStoriesByEvent, storiesView } from "./community.js?v=16";
+import { navigationRoutes, workspaceNav } from "./navigation.js?v=1";
 import { evaluateGame, reputationPoints } from "./game.js";
 import { progressView, leaderboardView, progressSnapshot, studentShiftTools, codePanel, assessmentPanel, absencePanel, rulesPanel } from "./game-ui.js?v=14";
-import { installAssistant } from "./assistant.js?v=3";
+import { installAssistant } from "./assistant.js?v=4";
 import { opportunityCalendarView } from "./opportunity-calendar.js?v=3";
 import { PUBLIC_CALENDAR_URL } from "./opportunity-feed.js";
 import { TEST_ACCOUNTS, DEMO_PASSWORD, authenticate, loadSession, startSession, endSession } from "./local-session.js?v=1";
@@ -87,28 +88,6 @@ function totalCapacity(event) { return event.shifts.reduce((sum, shift) => sum +
 function totalFilled(event) { return event.shifts.reduce((sum, shift) => sum + shift.filled, 0); }
 function unreadCount(role = state.role) { return state.notifications.filter((item) => item.role === role && (!item.userId||item.userId===currentUser().id) && !item.read).length; }
 
-const NAV = {
-  student: [
-    ["MAIN", "dashboard", "⌂", "Dashboard"], ["MAIN", "calendar", "□", "My calendar"],
-    ["MY SERVICE", "progress", "✦", "Progress"], ["MY SERVICE", "leaderboard", "◇", "School leaderboard"], ["MY SERVICE", "hours", "◷", "Hours & time cards"], ["MY SERVICE", "portfolio", "◇", "Portfolio & badges"], ["MY SERVICE", "notifications", "♢", "Notifications"],
-    ["ACCOUNT", "profile", "○", "Profile & availability"], ["ACCOUNT", "help", "?", "Help Center"],
-  ],
-  organizer: [
-    ["MAIN", "dashboard", "⌂", "Dashboard"], ["MAIN", "events", "□", "Events & shifts"], ["MAIN", "approvals", "✓", "Approvals"],
-    ["VOLUNTEERS", "roster", "≡", "Check-in & roster"], ["VOLUNTEERS", "communications", "✦", "Announcements"], ["VOLUNTEERS", "reports", "↗", "Impact reports"],
-    ["ACCOUNT", "notifications", "♢", "Notifications"], ["ACCOUNT", "profile", "○", "Organization profile"], ["ACCOUNT", "help", "?", "Help Center"],
-  ],
-  admin: [
-    ["MAIN", "dashboard", "⌂", "Dashboard"], ["MAIN", "stories", "✦", "Community stories"], ["MAIN", "events", "□", "All events"], ["MAIN", "roster", "≡", "Attendance"], ["MAIN", "communications", "✦", "Announcements"], ["MAIN", "approvals", "✓", "Approvals & organizations"], ["MAIN", "people", "○", "People & access"],
-    ["OVERSIGHT", "safety", "!", "Safety & concerns"], ["OVERSIGHT", "reports", "↗", "Platform analytics"], ["OVERSIGHT", "activity", "≡", "Audit history"],
-    ["ACCOUNT", "notifications", "♢", "Notifications"], ["ACCOUNT", "help", "?", "Help Center"],
-  ],
-  counselor: [
-    ["MAIN", "dashboard", "⌂", "Dashboard"], ["MAIN", "students", "○", "Student hours"], ["MAIN", "reports", "↗", "School reports"],
-    ["ACCOUNT", "notifications", "♢", "Notifications"], ["ACCOUNT", "help", "?", "Help Center"],
-  ],
-};
-
 function routeInfo() {
   const clean = (location.hash || "#/dashboard").replace(/^#\/?/, "");
   const parts = clean.split("/").filter(Boolean);
@@ -116,30 +95,11 @@ function routeInfo() {
   return { route: parts[0] || "dashboard", id: parts[1], subId: parts[2] };
 }
 
-function navMarkup(route) {
-  let lastSection = "";
-  return NAV[state.role].filter(([, key]) => key !== "dashboard").map(([section, key, icon, label]) => {
-    const heading = section !== lastSection ? `<span class="nav-section-label">${section}</span>` : "";
-    lastSection = section;
-    const badge = key === "notifications" && unreadCount() ? `<span class="nav-badge">${unreadCount()}</span>` : "";
-    return `${heading}<a href="#/${key}" class="${route === key ? "active" : ""}" ${route===key?'aria-current="page"':""}><span class="nav-icon" aria-hidden="true">${icon}</span>${label}${badge}</a>`;
-  }).join("");
-}
-
 function shell(content, route) {
   const user = currentUser();
-  const menu = `<details class="portal-menu service-menu">
-    <summary><span class="nav-label">Menu</span><span aria-hidden="true">⌄</span></summary>
-    <div class="service-menu-panel">
-      <div class="account-identity"><strong>${esc(user.name)}</strong><span>${esc(ROLE_LABELS[user.role])}</span></div>
-      <nav aria-label="Portal navigation">${navMarkup(route)}<a href="#/about">About CivicShift</a></nav>
-      <div class="service-menu-tools">
-        <button type="button" data-assistant-open>Demo assistant</button>
-        <button type="button" data-action="toggle-dark">${state.settings.dark ? "Light" : "Dark"} mode</button>
-        <button type="button" data-action="sign-out">Sign out</button>
-      </div>
-    </div></details>`;
-  return `${commonNav(user.role, route, menu)}<div class="app-shell notebook-shell"><div class="app-main">
+  const path = routeInfo().route === route ? location.hash || route : route;
+  const header = workspaceNav(user.role, path, {name: user.name, dark: state.settings.dark, unread: unreadCount()});
+  return `${header}<div class="app-shell notebook-shell"><div class="app-main">
     <main class="workspace" id="workspace" tabindex="-1" ${route === "explore" ? "data-opportunity-swipe" : ""}>${content}</main>
   </div></div>`;
 }
@@ -598,7 +558,6 @@ function notificationsView() {
 }
 
 function reportsView() {
-  if(state.role==="counselor") return studentsView(true);
   const report=reportData(state);
   return `${pageHead(state.role==="organizer"?"Impact reports":"Platform analytics","",`<button class="button button-primary" data-action="export-report">Download CSV</button><button class="button button-light" data-action="print-report">Print</button>`)}<section class="grid grid-3">${metric("Verified hours",report.total.toFixed(2),"")}${metric("Registered volunteers",report.volunteers,"")}${metric("Events",report.events.length,"")}</section><article class="card" style="margin-top:20px"><h2>Verified time cards</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>Activity</th><th>Organization</th><th>Date</th><th>Verified hours</th></tr></thead><tbody>${report.hours.map(h=>`<tr><td>${esc(h.title)}</td><td>${esc(h.organization)}</td><td>${esc(h.date)}</td><td>${h.hours}</td></tr>`).join("")||"<tr><td colspan='4'>No verified records yet.</td></tr>"}</tbody></table></div></article>`;
 }
@@ -619,10 +578,10 @@ function activityView() {
 }
 function activityTable(items) { return `<div class="table-wrap"><table class="data-table"><thead><tr><th>Action</th><th>Actor</th><th>Record</th><th>Time</th></tr></thead><tbody>${items.map((item)=>`<tr><td><strong>${esc(item.action)}</strong></td><td>${esc(item.actor)}</td><td>${esc(item.subject)}</td><td>${esc(item.time)}</td></tr>`).join("")}</tbody></table></div>`; }
 
-function studentsView(embed=false) {
+function studentsView() {
   const counselor=currentUser(); let students=state.users.filter((user)=>user.role==="student"&&(!counselor.school||user.school===counselor.school)); if(ui.studentGrade!=="all")students=students.filter((student)=>String(student.grade)===ui.studentGrade);
   const content=`<div class="filter-bar" style="grid-template-columns:1fr auto"><div class="field"><label for="student-grade">Grade</label><select id="student-grade" data-student-grade><option value="all">All grades</option>${[9,10,11,12].map((grade)=>`<option value="${grade}" ${ui.studentGrade==String(grade)?"selected":""}>Grade ${grade}</option>`).join("")}</select></div><button class="button button-primary" data-action="export-students">Export school CSV</button></div><article class="card">${studentTable(students)}</article>`;
-  return embed?`${pageHead("School reports", `${esc(counselor.school)} · Read-only`)}${content}`:`${pageHead("Student hours", `${esc(counselor.school)} · Read-only`)}${content}`;
+  return `${pageHead("Student hours", `${esc(counselor.school)} · Read-only`)}${content}`;
 }
 function studentTable(students) { return `<div class="table-wrap"><table class="data-table"><thead><tr><th>Student</th><th>Grade</th><th>Verified hours</th><th>Goal</th><th>Goal progress</th></tr></thead><tbody>${students.map((student)=>{const progress=Math.min(verifiedHoursFor(student.id)/student.requirementGoal*100,100);return `<tr><td><div class="table-person"><span class="mini-avatar">${esc(student.avatar)}</span><div><strong>${esc(student.name)}</strong></div></div></td><td>${student.grade}</td><td>${verifiedHoursFor(student.id).toFixed(2)}h</td><td>${student.requirementGoal}h</td><td><span>${Math.floor(progress)}%</span><div class="progress" aria-hidden="true" style="min-width:100px"><span style="width:${progress}%"></span></div></td></tr>`}).join("")||'<tr><td colspan="5">No students in this view.</td></tr>'}</tbody></table></div>`; }
 
@@ -631,7 +590,7 @@ function helpView() {
     student: [["explore", "Find a shift"], ["calendar", "View my shifts"], ["hours", "Log hours"]],
     organizer: [["events/new", "Create an event"], ["roster", "Take attendance"], ["approvals", "Verify hours"]],
     admin: [["approvals", "Review applications"], ["safety", "Review concerns"], ["activity", "View audit history"]],
-    counselor: [["students", "View student hours"], ["reports", "Export a school report"]]
+    counselor: [["students", "Review and export student hours"]]
   };
   return `${pageHead("Help Center")}
     <section class="grid grid-2"><article class="card faq"><h2>Frequently Asked Questions</h2>
@@ -681,20 +640,24 @@ function submitSignIn(form,data) {
   if(!startSession(account)){error.textContent='Allow site storage, then sign in again.';return;}
   applySession();saveState();
   const requested=routeInfo().route;
-  const allowed=new Set(NAV[account.role].map(item=>item[1]).concat(['explore','event','about']));
-  const destination=allowed.has(requested)?location.hash:'#/dashboard';
+  const allowed=navigationRoutes(account.role);
+  const destination=allowed.includes(requested)?location.hash:'#/dashboard';
   location.hash=destination;render();document.querySelector('#workspace')?.focus({preventScroll:true});
 }
 
 function render() {
-  const { route, id, subId }=routeInfo();
   if(!applySession()){renderSignIn();return;}
+  // Both former counselor links opened the same school hours table and CSV.
+  if (state.role === "counselor" && routeInfo().route === "reports") {
+    history.replaceState(null, "", "#/students");
+  }
+  const { route, id, subId }=routeInfo();
   state.unavailableDates=state.unavailableByUser[studentUser().id]||[];
   document.body.classList.toggle("dark",Boolean(state.settings.dark));
   if(route==="account"||route==="login") { location.hash="#/dashboard";return; }
   if (/^#\/?community(?:\/|$)/.test(location.hash)) history.replaceState(null, "", "#/explore");
-  const allowed=new Set(NAV[state.role].map((item)=>item[1]).concat(["explore","event","about","account","login"]));
-  const safeRoute=allowed.has(route)?route:"dashboard";
+  const allowed=navigationRoutes(state.role);
+  const safeRoute=allowed.includes(route)?route:"dashboard";
   let content="",title="Dashboard";
   const views={ progress:()=>progressView(state,currentUser().id),leaderboard:()=>leaderboardView(state,currentUser().id),stories:()=>storiesView(state), dashboard:()=>dashboardView(), explore:()=>exploreView(), event:()=>subId && state.role === "student" ? shiftBriefView(id, subId) : eventDetailView(id), calendar:()=>calendarView(), hours:()=>hoursView(), portfolio:()=>portfolioView(), profile:()=>profileView(), events:()=>eventsView(id,subId), approvals:()=>approvalsView(), roster:()=>rosterView(id), communications:()=>communicationsView(), notifications:()=>notificationsView(), reports:()=>reportsView(), people:()=>peopleView(), safety:()=>safetyView(), activity:()=>activityView(), students:()=>studentsView(), help:()=>helpView(), about:()=>aboutView() };
   const names={progress:"Progress",leaderboard:"School leaderboard",stories:"Community stories",dashboard:"Dashboard",explore:"Opportunities",event:"Event details",calendar:"Calendar",hours:"Hours",portfolio:"Portfolio",profile:"Profile",events:"Events",approvals:"Approvals",roster:"Roster",communications:"Announcements",notifications:"Notifications",reports:"Reports",people:"People",safety:"Safety",activity:"Audit history",students:"Student hours",help:"Help Center",about:"About"};
@@ -810,8 +773,11 @@ document.addEventListener("click",(event)=>{
   const adminOnly=["resolve-concern","approve-organization","reject-organization","inspect-user","export-activity"];
   if(adminOnly.includes(action)&&state.role!=="admin"){showToast("Admin access required.");return;}
 
-  if(action==="toggle-sidebar") {const sidebar=document.querySelector(".sidebar");sidebar?.classList.toggle("open");target.setAttribute("aria-expanded",String(sidebar?.classList.contains("open")));if(sidebar?.classList.contains("open"))sidebar.querySelector("a")?.focus();}
-  if(action==="toggle-dark") { state.settings.dark=!state.settings.dark; saveState(); render(); }
+  if (action === "toggle-dark") {
+    state.settings.dark = !state.settings.dark;
+    saveState();
+    target.querySelector("[data-theme-label]").textContent = state.settings.dark ? "Light mode" : "Dark mode";
+  }
   if(action==="copy-opportunity-calendar") { copyOpportunityCalendar(); return; }
   if(action==="notification-filter") { ui.notificationFilter=target.dataset.filter; render(); }
   if (action === "back-to-opportunities") location.hash = ui.lastExplore || "#/explore";
@@ -943,12 +909,26 @@ document.addEventListener("click",event=>{
   const story=event.target.closest("[data-story-status]");if(story)runDomainAction({type:"story-status",storyId:story.dataset.storyStatus,status:story.dataset.status});
 
 });
-document.addEventListener("keydown",event=>{
-  if(event.key!=="Escape" || document.querySelector("dialog[open]"))return;
-  const opened=document.querySelector(".portal-menu[open], .alerts-menu[open]");
-  if(opened){opened.open=false;opened.querySelector("summary")?.focus();}
+function closeWorkspaceMenuOutside(event) {
+  const menu = document.querySelector(".workspace-menu[open]");
+  if (menu && !menu.contains(event.target)) menu.open = false;
+}
+document.addEventListener("focusin", closeWorkspaceMenuOutside);
+document.addEventListener("click", closeWorkspaceMenuOutside);
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
+  const menu = document.querySelector(".workspace-menu[open]");
+  if (menu) {
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  }
 });
-document.addEventListener("click",event=>{document.querySelectorAll(".portal-menu[open], .alerts-menu[open]").forEach(menu=>{if(!menu.contains(event.target))menu.open=false;});});
+document.addEventListener("click", event => {
+  const link = event.target.closest(".workspace-menu a[href]");
+  if (!link || link.hash !== location.hash || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  link.closest(".workspace-menu").open = false;
+  document.querySelector("#workspace")?.focus();
+});
 let browsePosition = null;
 window.addEventListener("hashchange", event => {
   const previous = new URL(event.oldURL).hash;

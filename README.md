@@ -46,7 +46,7 @@ The site opens a sign-in form when this tab has no session. Signing in opens one
 
 ## Test accounts and sign-in
 
-All accounts use the public test password **`password123`**. Use **Menu → Sign out** to change accounts.
+All accounts use the public test password **`password123`**. To change accounts, open your role menu, expand **Help & account**, and choose **Sign out**.
 
 | Username | Role | Profile |
 | --- | --- | --- |
@@ -74,7 +74,9 @@ The **Gallery** shows all matching opportunities in one scrollable grid. Each ph
 
 Search, filters, and saved opportunities carry across all three views. Published community stories appear on related event pages and are included in keyword search. Use **Saved only** to find bookmarked opportunities. Previously saved quests carry over as bookmarks for their linked events.
 
-Open **Menu → Progress** for personal quest badges, reputation, and the school service goal. Use **Menu → My calendar** to see your own schedule.
+The header has one **CivicShift Home** link and one **Opportunities** link for every role. The third control opens tasks for the signed-in role. Each group previews its contents and expands in place.
+
+For students, **My service → Plan my service → See my scheduled shifts** opens personal commitments. **Opportunities → Calendar** shows shifts to browse. **My service → Track my service → Check my goals and reputation** opens personal badges, reputation, and the school goal. Counselors can review student hours and export school records from the same screen under **School tools**.
 
 ## What's included
 
@@ -140,8 +142,9 @@ Uses Node's built-in test runner (Node 20+), with no packages to install. See [v
 | `dist/state.js` | Seed, v4/v5 → v6 migration, local persistence |
 | `dist/domain.js` | Shared validation, transactional actions, recommendations, verified totals/exports |
 | `dist/game.js`, `dist/game-ui.js`, `dist/game.css` | Reputation ledger, quests, teams, reminders, and game views |
-| `dist/community.js`, `dist/community.css` | Community story controls, navigation, and assistant styling |
-| `dist/minimal.css` | Minimal quest-board layout, typography, paper surfaces, menu, and responsive overrides |
+| `dist/community.js`, `dist/community.css` | Community story controls and assistant styling |
+| `dist/minimal.css` | Minimal quest-board layout, typography, paper surfaces, and responsive overrides |
+| `dist/navigation.js`, `dist/workspace-navigation.css` | Shared header, role-specific task groups, and permitted routes |
 | `dist/quest-cards.css` | Personal achievement cards, progress presentation, dark mode, and reduced-motion styling |
 | `dist/assistant.js` | Deterministic intent matching and confirmation drawer |
 | `dist/data.js`, `dist/community-data.js` | Fictional original and additional records |

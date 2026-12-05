@@ -288,104 +288,6 @@ body.dark .journey-page {
   }
 }
 
-/* Keep the account tools within reach while giving the service note the page. */
-.service-header {
-  position: relative;
-  z-index: 20;
-  border-bottom: 1px solid var(--line);
-  background: var(--cream);
-}
-.service-header-inner {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .35rem clamp(1rem, 3vw, 2.25rem);
-  max-width: 76rem;
-  min-height: 4.5rem;
-  margin-inline: auto;
-  padding: .65rem clamp(1rem, 4vw, 2rem);
-}
-.service-header .community-brand { margin-right: auto; }
-.service-links { display: flex; align-items: center; gap: clamp(.75rem, 2.2vw, 1.65rem); }
-.service-links a, .service-menu > summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: .82rem;
-  font-weight: 650;
-}
-.service-links a {
-  color: var(--soft);
-}
-:is(.service-links a > span, .service-menu .nav-label) {
-  position: relative;
-  line-height: 1.2;
-}
-:is(.service-links a > span, .service-menu .nav-label)::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -3px;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform .2s ease-out;
-  pointer-events: none;
-}
-.service-links a:is([aria-current="page"], :focus-visible) { color: var(--blue); }
-.service-links a:hover { text-decoration: none; }
-@media (hover: hover) {
-  :is(.service-links a, .service-menu > summary):hover { color: var(--blue); }
-  :is(.service-links a:hover > span, .service-menu > summary:hover .nav-label)::after { transform: scaleX(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  :is(.service-links a > span, .service-menu .nav-label)::after { transition: none; }
-}
-.service-menu > summary { gap: .35rem; cursor: pointer; }
-.service-menu-panel {
-  position: absolute;
-  inset-inline-end: 0;
-  inset-block-start: calc(100% + .45rem);
-  width: min(18.5rem, calc(100vw - 2rem));
-  max-height: 75vh;
-  max-height: 75dvh;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: .9rem;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--paper);
-  box-shadow: 0 8px 25px #0001;
-}
-.service-menu-panel .account-identity {
-  max-width: none;
-  padding: .35rem .4rem .85rem;
-  border-bottom: 1px solid var(--line);
-}
-.service-menu-panel .account-identity strong { font-size: .88rem; }
-.service-menu-panel .account-identity span { font-size: .75rem; }
-.service-menu-panel nav {
-  position: static;
-  width: auto;
-  max-height: none;
-  padding: .3rem 0;
-  border: none;
-  box-shadow: none;
-  overflow: visible;
-}
-.service-menu-panel nav > a { min-height: 40px; }
-.service-menu-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .4rem .5rem;
-  padding-top: .75rem;
-  border-top: 1px solid var(--line);
-}
-.service-menu-tools > button { min-height: 40px; }
-.service-menu-tools .sign-out { margin-inline-start: auto; }
-
 .calendar-availability {
   display: grid;
   align-content: start;
@@ -552,18 +454,10 @@ body.dark .journey-page {
 .shift-brief .student-shift-tools > small { font-size: .78rem; }
 
 @media (max-width: 560px) {
-  .service-header-inner { min-height: 3.5rem; padding: .35rem .85rem; gap: .2rem .75rem; }
-  .service-header .community-brand { font-size: 1.18rem; gap: .25rem; }
-  .service-header .brand-mark { font-size: 1.4rem; }
-  .service-links { gap: .65rem; }
-  .service-links a, .service-menu > summary { font-size: .76rem; }
   .shift-brief > header { padding-block: .5rem 1.2rem; }
 }
-@media (max-width: 355px) {
-  .service-links { order: 3; width: 100%; }
-}
 @media print {
-  .service-header, .journey-back { display: none; }
+  .journey-back { display: none; }
 }
 
 .shift-brief button[data-action="ready"]:not(:disabled) {
@@ -571,15 +465,5 @@ body.dark .journey-page {
   border-color: var(--blue-button);
   color: white;
   min-height: 44px;
-}
-.service-menu-tools button {
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  padding: .45rem .65rem;
-  color: var(--ink);
-  font: inherit;
-  font-size: .75rem;
-  cursor: pointer;
 }
 .journey-secondary-content > .page-actions { margin-block-end: 1rem; }

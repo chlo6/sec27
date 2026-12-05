@@ -11,13 +11,13 @@ body:not(.dark):has(.opportunity-workspace) { background: #f7faff; }
   gap: 12px;
   margin: 0 0 16px;
   padding: clamp(16px, 1.6vw, 23px) clamp(20px, 3.2vw, 46px);
-  border: 1px solid #cbdaf4;
+  border: 1px solid #c3d3fb;
   border-radius: 18px;
   color: #152b56;
-  background: linear-gradient(115deg, #f1f7ff, #d3e7ff 56%, #a4cafa);
+  background: #dce6ff;
 }
-/* Reuse the neighborhood plan from Map as a quiet illustration behind the controls. */
 .opportunity-workspace-head::before {
+  display: none;
   content: "";
   position: absolute;
   inset: 0 0 0 27%;
@@ -70,7 +70,7 @@ body:not(.dark):has(.opportunity-workspace) { background: #f7faff; }
 body.dark .opportunity-workspace-head {
   border-color: #3b516e;
   color: #f2f6ff;
-  background: linear-gradient(115deg, #182a46, #1e3658 62%, #2c476d);
+  background: #1c2a4d;
 }
 body.dark .opportunity-workspace-head::before { opacity: .23; }
 body.dark .opportunity-workspace-head p { color: #d4e2f5; }

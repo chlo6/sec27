@@ -28,4 +28,4 @@ body.dark .ec-spots.full { color: #f09a85; }
 .journey-page .ec { margin: 0 0 clamp(1.25rem, 2.5vw, 2rem); }
 .journey-page .ec-card { width: 220px; }
 @media (max-width: 640px) { .journey-page .ec-card { width: 190px; } }
-.journey-page .ec-head h2 { font: 500 1.15rem/1.3 Georgia, serif; letter-spacing: -.01em; }
+.journey-page .ec-head h2 { font-size: 1.1rem; }

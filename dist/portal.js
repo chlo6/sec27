@@ -165,10 +165,11 @@ function dashboardView() {
   if (user.role === "student") {
     const step = studentJourney(state, user);
     return `<div class="journey-page student-dashboard">
+      <header class="opportunity-workspace-head page-banner"><div><h1>Dashboard</h1><p>Welcome back, ${esc(user.name.split(" ")[0])}.</p></div></header>
       <section class="card dashboard-shift" aria-labelledby="next-step-title">
         <div class="dashboard-shift-copy">
           <p class="dashboard-shift-status">${esc(step.context)}</p>
-          <h1 id="next-step-title">${esc(step.title)}</h1>
+          <h2 id="next-step-title">${esc(step.title)}</h2>
           ${step.detail ? `<p class="dashboard-shift-detail">${esc(step.detail)}</p>` : ""}
           ${step.description ? `<p class="dashboard-shift-description">${esc(step.description)}</p>` : ""}
         </div>

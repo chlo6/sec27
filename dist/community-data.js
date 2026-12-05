@@ -1,21 +1,35 @@
 // Entirely fictional local service scenarios, not live news or real partners.
-const event = (id, title, category, date, location, shifts, orgId = "org-1") => ({
-  id, title, category, date, location, orgId,
-  organization: orgId === "org-1" ? "Greenway Collective" : "Bridge Learning Center",
-  description: "A fictional Bay Area service opportunity for the CivicShift demonstration. Work alongside a coordinator and a small volunteer team.",
-  responsibilities: ["Meet the demo coordinator for a safety briefing", "Work with your team on the community task", "Check out and submit your time card"],
+const event = (id, title, category, date, location, shifts, details) => ({
+  id, title, category, date, location, ...details,
+  organization: details.orgId === "org-1" ? "Greenway Collective" : "Bridge Learning Center",
   locationType: "In person", address: `${location}, California (fictional meeting point)`,
-  lat: 45, lng: 55, createdDate: "2026-10-10", minGrade: 9, requiredSkills: [],
+  lat: 45, lng: 55, createdDate: "2026-10-10", updatedDate: "2026-12-05", minGrade: 9, requiredSkills: [],
   tags: ["Fictional demo", "First-timer friendly"], verifiedOrganizer: true, approvalMode: "manual",
   recurring: "One time", status: "active", whatToBring: "Water and comfortable shoes.",
-  parking: "Meet the coordinator at the demo welcome table.", contactPerson: "Demo coordinator",
+  parking: "Meet at the welcome table for a safety briefing.", contactPerson: "Demo coordinator",
   shifts: shifts.map(([name, start, end], i) => ({id: `${id}-shift-${i + 1}`, name, role: "Team volunteer", start, end, capacity: 8, filled: 0})),
 });
 export const EXTRA_EVENTS = [
-  event("evt-creek", "Creek cleanup", "Environment & Sustainability", "2026-10-24", "Cupertino", [["Creek care team", "09:00", "11:00"], ["Trail stewardship", "11:00", "13:00"]]),
-  event("evt-books", "Reading support", "Education & Tutoring", "2026-10-28", "Cupertino", [["Reading buddies", "15:30", "17:30"]], "org-2"),
-  event("evt-market", "Food pantry packing", "Food Banks & Homelessness", "2026-10-31", "Sunnyvale", [["Morning packing", "09:00", "11:00"], ["Community pickup", "11:00", "13:00"]]),
-  event("evt-repair", "Community tech help", "STEM & Technology", "2026-11-07", "Cupertino", [["Device help desk", "10:00", "12:00"]], "org-2"),
+  event("evt-creek", "Creek cleanup", "Environment & Sustainability", "2026-10-24", "Cupertino",
+    [["Creek care team", "09:00", "11:00"], ["Trail stewardship", "11:00", "13:00"]], {
+      orgId: "org-1", description: "Collect litter along the neighborhood creek and trail.",
+      responsibilities: ["Bag creekside litter on the first shift", "Clear the trail on the second shift"],
+    }),
+  event("evt-books", "Reading support", "Education & Tutoring", "2026-10-28", "Cupertino",
+    [["Reading buddies", "15:30", "17:30"]], {
+      orgId: "org-2", description: "Read with students in an after-school group.",
+      responsibilities: ["Meet your reading buddy", "Take turns reading aloud"],
+    }),
+  event("evt-market", "Food pantry packing", "Food Banks & Homelessness", "2026-10-31", "Sunnyvale",
+    [["Morning packing", "09:00", "11:00"], ["Community pickup", "11:00", "13:00"]], {
+      orgId: "org-1", description: "Prepare grocery bags for weekend pickup.",
+      responsibilities: ["Pack grocery bags on the morning shift", "Hand out bags on the pickup shift"],
+    }),
+  event("evt-repair", "Community tech help", "STEM & Technology", "2026-11-07", "Cupertino",
+    [["Device help desk", "10:00", "12:00"]], {
+      orgId: "org-2", description: "Staff a help desk for neighbors using phones and online forms.",
+      responsibilities: ["Walk residents through device settings", "Help them navigate online forms"],
+    }),
 ];
 export const STORIES = [
   {id: "story-creek", publisher: "Greenway Collective", date: "2026-10-10", locality: "Cupertino", cause: "Environment & Sustainability", title: "Creek cleanup volunteers", summary: "Help collect litter along a neighborhood creek in Cupertino.", eventIds: ["evt-creek", "evt-garden"], status: "published", art: "creek", label: "CREEK CLEANUP"},
@@ -65,6 +79,11 @@ const PREVIOUS_STORY_COPY = [
     "label": "HELP FROM WHERE YOU ARE"
   }
 ];
+const PREVIOUS_EVENT_DETAILS = {
+  description: "A fictional Bay Area service opportunity for the CivicShift demonstration. Work alongside a coordinator and a small volunteer team.",
+  parking: "Meet the coordinator at the demo welcome table.",
+  responsibilities: ["Meet the demo coordinator for a safety briefing", "Work with your team on the community task", "Check out and submit your time card"],
+};
 const PREVIOUS_EVENT_COPY = [
   {
     "id": "evt-creek",
@@ -88,13 +107,26 @@ const PREVIOUS_EVENT_COPY = [
   }
 ];
 export function refreshDemoCopy(state) {
-  for (const [records, previous, defaults] of [[state.stories, PREVIOUS_STORY_COPY, STORIES], [state.events, PREVIOUS_EVENT_COPY, EXTRA_EVENTS]]) {
+  const groups = [
+    [state.stories, PREVIOUS_STORY_COPY, STORIES, {}],
+    [state.events, PREVIOUS_EVENT_COPY, EXTRA_EVENTS, PREVIOUS_EVENT_DETAILS],
+  ];
+  for (const [records, previous, defaults, commonFields] of groups) {
     for (const old of previous) {
       const record = records.find(item => item.id === old.id);
       const current = defaults.find(item => item.id === old.id);
       if (!record || !current) continue;
-      for (const [field, value] of Object.entries(old)) {
-        if (field !== "id" && record[field] === value) record[field] = current[field];
+      const fields = {...commonFields, ...old};
+      for (const [field, value] of Object.entries(fields)) {
+        if (field === "id") continue;
+        if (Array.isArray(value)) {
+          const saved = record[field];
+          if (Array.isArray(saved) && saved.length === value.length && saved.every((item, index) => item === value[index])) {
+            record[field] = [...current[field]];
+          }
+        } else if (record[field] === value) {
+          record[field] = current[field];
+        }
       }
     }
   }

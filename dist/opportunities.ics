@@ -80,17 +80,16 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:evt-creek/evt-creek-shift-1@civicshift.chlo6.github.io
-DTSTAMP:20261010T070000Z
-LAST-MODIFIED:20261010T070000Z
+DTSTAMP:20261205T080000Z
+LAST-MODIFIED:20261205T080000Z
 DTSTART:20261024T160000Z
 DTEND:20261024T180000Z
 SUMMARY:[Demo] Creek cleanup — Creek care team
 DESCRIPTION:Fictional CivicShift demo opportunity. Adding this calendar doe
- s not sign you up.\n\nA fictional Bay Area service opportunity for the Civ
- icShift demonstration. Work alongside a coordinator and a small volunteer 
- team.\n\nOrganization: Greenway Collective\n\nShift: Creek care team\n\nTi
- mes use America/Los_Angeles.\n\nReview details and register in CivicShift:
-  https://chlo6.github.io/sec27/portal.html#/event/evt-creek
+ s not sign you up.\n\nCollect litter along the neighborhood creek and trai
+ l.\n\nOrganization: Greenway Collective\n\nShift: Creek care team\n\nTimes
+  use America/Los_Angeles.\n\nReview details and register in CivicShift: ht
+ tps://chlo6.github.io/sec27/portal.html#/event/evt-creek
 LOCATION:Cupertino\, Cupertino\, California (fictional meeting point)
 URL:https://chlo6.github.io/sec27/portal.html#/event/evt-creek
 STATUS:CONFIRMED
@@ -98,17 +97,16 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:evt-creek/evt-creek-shift-2@civicshift.chlo6.github.io
-DTSTAMP:20261010T070000Z
-LAST-MODIFIED:20261010T070000Z
+DTSTAMP:20261205T080000Z
+LAST-MODIFIED:20261205T080000Z
 DTSTART:20261024T180000Z
 DTEND:20261024T200000Z
 SUMMARY:[Demo] Creek cleanup — Trail stewardship
 DESCRIPTION:Fictional CivicShift demo opportunity. Adding this calendar doe
- s not sign you up.\n\nA fictional Bay Area service opportunity for the Civ
- icShift demonstration. Work alongside a coordinator and a small volunteer 
- team.\n\nOrganization: Greenway Collective\n\nShift: Trail stewardship\n\n
- Times use America/Los_Angeles.\n\nReview details and register in CivicShif
- t: https://chlo6.github.io/sec27/portal.html#/event/evt-creek
+ s not sign you up.\n\nCollect litter along the neighborhood creek and trai
+ l.\n\nOrganization: Greenway Collective\n\nShift: Trail stewardship\n\nTim
+ es use America/Los_Angeles.\n\nReview details and register in CivicShift: 
+ https://chlo6.github.io/sec27/portal.html#/event/evt-creek
 LOCATION:Cupertino\, Cupertino\, California (fictional meeting point)
 URL:https://chlo6.github.io/sec27/portal.html#/event/evt-creek
 STATUS:CONFIRMED
@@ -134,17 +132,16 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:evt-books/evt-books-shift-1@civicshift.chlo6.github.io
-DTSTAMP:20261010T070000Z
-LAST-MODIFIED:20261010T070000Z
+DTSTAMP:20261205T080000Z
+LAST-MODIFIED:20261205T080000Z
 DTSTART:20261028T223000Z
 DTEND:20261029T003000Z
 SUMMARY:[Demo] Reading support — Reading buddies
 DESCRIPTION:Fictional CivicShift demo opportunity. Adding this calendar doe
- s not sign you up.\n\nA fictional Bay Area service opportunity for the Civ
- icShift demonstration. Work alongside a coordinator and a small volunteer 
- team.\n\nOrganization: Bridge Learning Center\n\nShift: Reading buddies\n\
- nTimes use America/Los_Angeles.\n\nReview details and register in CivicShi
- ft: https://chlo6.github.io/sec27/portal.html#/event/evt-books
+ s not sign you up.\n\nRead with students in an after-school group.\n\nOrga
+ nization: Bridge Learning Center\n\nShift: Reading buddies\n\nTimes use Am
+ erica/Los_Angeles.\n\nReview details and register in CivicShift: https://c
+ hlo6.github.io/sec27/portal.html#/event/evt-books
 LOCATION:Cupertino\, Cupertino\, California (fictional meeting point)
 URL:https://chlo6.github.io/sec27/portal.html#/event/evt-books
 STATUS:CONFIRMED
@@ -152,17 +149,16 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:evt-market/evt-market-shift-1@civicshift.chlo6.github.io
-DTSTAMP:20261010T070000Z
-LAST-MODIFIED:20261010T070000Z
+DTSTAMP:20261205T080000Z
+LAST-MODIFIED:20261205T080000Z
 DTSTART:20261031T160000Z
 DTEND:20261031T180000Z
 SUMMARY:[Demo] Food pantry packing — Morning packing
 DESCRIPTION:Fictional CivicShift demo opportunity. Adding this calendar doe
- s not sign you up.\n\nA fictional Bay Area service opportunity for the Civ
- icShift demonstration. Work alongside a coordinator and a small volunteer 
- team.\n\nOrganization: Greenway Collective\n\nShift: Morning packing\n\nTi
- mes use America/Los_Angeles.\n\nReview details and register in CivicShift:
-  https://chlo6.github.io/sec27/portal.html#/event/evt-market
+ s not sign you up.\n\nPrepare grocery bags for weekend pickup.\n\nOrganiza
+ tion: Greenway Collective\n\nShift: Morning packing\n\nTimes use America/L
+ os_Angeles.\n\nReview details and register in CivicShift: https://chlo6.gi
+ thub.io/sec27/portal.html#/event/evt-market
 LOCATION:Sunnyvale\, Sunnyvale\, California (fictional meeting point)
 URL:https://chlo6.github.io/sec27/portal.html#/event/evt-market
 STATUS:CONFIRMED
@@ -170,17 +166,16 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:evt-market/evt-market-shift-2@civicshift.chlo6.github.io
-DTSTAMP:20261010T070000Z
-LAST-MODIFIED:20261010T070000Z
+DTSTAMP:20261205T080000Z
+LAST-MODIFIED:20261205T080000Z
 DTSTART:20261031T180000Z
 DTEND:20261031T200000Z
 SUMMARY:[Demo] Food pantry packing — Community pickup
 DESCRIPTION:Fictional CivicShift demo opportunity. Adding this calendar doe
- s not sign you up.\n\nA fictional Bay Area service opportunity for the Civ
- icShift demonstration. Work alongside a coordinator and a small volunteer 
- team.\n\nOrganization: Greenway Collective\n\nShift: Community pickup\n\nT
- imes use America/Los_Angeles.\n\nReview details and register in CivicShift
- : https://chlo6.github.io/sec27/portal.html#/event/evt-market
+ s not sign you up.\n\nPrepare grocery bags for weekend pickup.\n\nOrganiza
+ tion: Greenway Collective\n\nShift: Community pickup\n\nTimes use America/
+ Los_Angeles.\n\nReview details and register in CivicShift: https://chlo6.g
+ ithub.io/sec27/portal.html#/event/evt-market
 LOCATION:Sunnyvale\, Sunnyvale\, California (fictional meeting point)
 URL:https://chlo6.github.io/sec27/portal.html#/event/evt-market
 STATUS:CONFIRMED
@@ -206,17 +201,16 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:evt-repair/evt-repair-shift-1@civicshift.chlo6.github.io
-DTSTAMP:20261010T070000Z
-LAST-MODIFIED:20261010T070000Z
+DTSTAMP:20261205T080000Z
+LAST-MODIFIED:20261205T080000Z
 DTSTART:20261107T180000Z
 DTEND:20261107T200000Z
 SUMMARY:[Demo] Community tech help — Device help desk
 DESCRIPTION:Fictional CivicShift demo opportunity. Adding this calendar doe
- s not sign you up.\n\nA fictional Bay Area service opportunity for the Civ
- icShift demonstration. Work alongside a coordinator and a small volunteer 
- team.\n\nOrganization: Bridge Learning Center\n\nShift: Device help desk\n
- \nTimes use America/Los_Angeles.\n\nReview details and register in CivicSh
- ift: https://chlo6.github.io/sec27/portal.html#/event/evt-repair
+ s not sign you up.\n\nStaff a help desk for neighbors using phones and onl
+ ine forms.\n\nOrganization: Bridge Learning Center\n\nShift: Device help d
+ esk\n\nTimes use America/Los_Angeles.\n\nReview details and register in Ci
+ vicShift: https://chlo6.github.io/sec27/portal.html#/event/evt-repair
 LOCATION:Cupertino\, Cupertino\, California (fictional meeting point)
 URL:https://chlo6.github.io/sec27/portal.html#/event/evt-repair
 STATUS:CONFIRMED

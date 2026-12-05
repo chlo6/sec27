@@ -35,3 +35,11 @@
   .account-identity strong { overflow-wrap:anywhere; }
   .account-identity span { font-size:9px; }
 }
+
+@media (min-width:360px) and (max-width:560px) {
+  .notebook-shell .topbar { display:flex; min-height:56px; gap:8px; }
+  .notebook-shell .topbar-actions { display:flex; gap:8px; }
+  .portal-menu>summary { gap:4px; }
+  .account-identity { margin-right:auto; }
+  .sign-out { padding-inline:8px; white-space:nowrap; }
+}

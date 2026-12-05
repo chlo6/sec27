@@ -14,7 +14,9 @@ CivicShift helps students turn free time into accountable community impact. It s
 
 ## Writing patterns
 
-- Use short, active headings: “Protect your time.” “Every hour, accounted for.”
+- Name the page or task directly. “Quests,” “Verified hours,” and “Review requests” work as headings.
+- Show a date, count, unit, or progress bar where it answers the question. Give icon controls an accessible name.
+- Keep requirements and consequences beside the decision. Put extra explanation behind a specific label such as “Match details.”
 - Explain why a field or rule exists when it affects eligibility or privacy.
 - Pair errors with a specific next step.
 - Label seeded content and unfinished external integrations honestly.

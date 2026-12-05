@@ -3,3 +3,28 @@
 [data-opportunity-swipe][data-opportunity-swiping] { user-select:none; -webkit-user-select:none; cursor:grabbing; }
 
 .swipe-hint { margin:0 0 16px; font-size:12px; color:var(--soft); }
+
+.opportunity-search {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  max-width: 38rem;
+  margin-bottom: 12px;
+}
+.opportunity-search input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 10px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.opportunity-search + .opportunity-filter-panel .filter-bar {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+}
+@media (pointer: fine) {
+  .swipe-hint { display: none; }
+}
+.event-link-arrow { color: var(--blue); font-size: 0.7em; }

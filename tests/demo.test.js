@@ -27,6 +27,11 @@ test('plain demo copy refresh preserves saved edits, hidden stories, and service
  story.title='A cleaner creek starts with a Saturday morning.';
  story.summary='Custom organizer summary';story.status='hidden';
  event.title='Give the creek a fresh start';event.whatToBring='Custom supplies';
+ const formerTasks=['Meet the demo coordinator for a safety briefing','Work with your team on the community task','Check out and submit your time card'];
+ event.responsibilities=[...formerTasks];
+ event.description='A fictional Bay Area service opportunity for the CivicShift demonstration. Work alongside a coordinator and a small volunteer team.';
+ const book=saved.events.find(e=>e.id==='evt-books');
+ book.description='Our edited reading program';book.responsibilities=[...formerTasks,'Greet new readers'];
  saved.events.find(e=>e.id==='evt-books').title='Custom reading event';
  saved.savedStories['stu-1']=[story.id];
  const storage=memory();persistState(saved,storage);const updated=loadState(storage);
@@ -34,7 +39,14 @@ test('plain demo copy refresh preserves saved edits, hidden stories, and service
  assert.equal(updated.stories.find(s=>s.id===story.id).summary,'Custom organizer summary');
  assert.equal(updated.stories.find(s=>s.id===story.id).status,'hidden');
  assert.equal(updated.events.find(e=>e.id===event.id).title,'Creek cleanup');
- assert.equal(updated.events.find(e=>e.id===event.id).whatToBring,'Custom supplies');
+ const creek=updated.events.find(e=>e.id===event.id),reading=updated.events.find(e=>e.id===book.id);
+ const freshCreek=seedState().events.find(e=>e.id===event.id);
+ assert.equal(creek.whatToBring,'Custom supplies');
+ assert.deepEqual(creek.responsibilities,freshCreek.responsibilities);
+ assert.equal(creek.description,freshCreek.description);
+ assert.notDeepEqual(creek.responsibilities,formerTasks);
+ assert.equal(reading.description,book.description);
+ assert.deepEqual(reading.responsibilities,book.responsibilities);
  assert.equal(updated.events.find(e=>e.id==='evt-books').title,'Custom reading event');
  for(const key of ['savedStories','signups','hours','reputation'])assert.deepEqual(updated[key],saved[key]);
  assert.equal(story.title,'A cleaner creek starts with a Saturday morning.');

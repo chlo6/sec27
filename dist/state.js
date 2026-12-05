@@ -1,5 +1,5 @@
 import { DEMO_ACTIVITY, DEMO_EVENTS, DEMO_HOURS, DEMO_MESSAGES, DEMO_NOTIFICATIONS, DEMO_SIGNUPS, DEMO_USERS } from "./data.js";
-import { EXTRA_EVENTS, STORIES, refreshDemoCopy } from "./community-data.js?v=7";
+import { EXTRA_EVENTS, STORIES, refreshDemoCopy } from "./community-data.js?v=8";
 import { evaluateGame } from "./game.js";
 const clone = value => JSON.parse(JSON.stringify(value));
 export const STORAGE_KEY = "civicshift-demo-v6";

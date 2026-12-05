@@ -1,4 +1,5 @@
 import { studentJourney } from "./student-journey.js?v=2";
+import { installAvailabilityDrag } from "./availability-drag.js";
 import { staffJourney } from "./staff-journey.js?v=1";
 import { CATEGORIES, DEMO_TODAY, ROLE_LABELS } from "./data.js";
 import { STORAGE_KEY, INITIAL_CLOCK, seedState, loadState, persistState } from "./state.js?v=9";
@@ -436,25 +437,36 @@ function calendarView() {
   const eventsByDate={}; signups.forEach((signup)=>{const event=getEvent(signup.eventId); if(event)(eventsByDate[event.date]??=[]).push({event,signup});});
   const first=new Date(`${ui.calendarMonth}-01T12:00:00`); const startPad=first.getDay(); const days=[]; const monthTitle=first.toLocaleDateString("en-US",{month:"long",year:"numeric"}); const dayCount=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
   for(let i=0;i<startPad;i++)days.push(`<div aria-hidden="true"></div>`);
-  for(let day=1;day<=dayCount;day++){const date=`${ui.calendarMonth}-${String(day).padStart(2,"0")}`;const unavailable=state.unavailableDates.includes(date);const items=eventsByDate[date]||[];days.push(`<div class="${unavailable?"calendar-unavailable":""}"><button class="button-link day-number" data-action="toggle-availability" data-date="${date}" aria-label="${unavailable?"Mark available":"Mark unavailable"} ${esc(monthTitle)} ${day}">${day}</button>${items.map(({event,signup})=>`<a class="calendar-event ${signup.status==="pending"?"conflict":""}" href="#/event/${event.id}" aria-label="${esc(event.title)} · ${esc(signup.status)}"><span aria-hidden="true">${signup.status==="pending"?"◷":"✓"}</span> ${esc(event.title)}</a>`).join("")}</div>`);}
-  return `${pageHead("Calendar & availability", "Select a day on the calendar or add it under Unavailable dates.",`<button class="button button-light" data-action="download-ics">Download calendar (.ics)</button><button class="button button-primary" data-action="google-calendar">Add next shift to Google Calendar</button>`)}
+  for (let day = 1; day <= dayCount; day++) {
+    const date = `${ui.calendarMonth}-${String(day).padStart(2,"0")}`;
+    const unavailable = state.unavailableDates.includes(date);
+    const events = eventsByDate[date] || [];
+    days.push(`<div data-availability-day="${date}" class="${unavailable ? "calendar-unavailable" : ""}">
+      <button type="button" class="day-number" data-action="toggle-availability" data-date="${date}" aria-label="Unavailable on ${formatDate(date)}" aria-pressed="${unavailable}">${day}</button>
+      ${events.map(({event, signup}) => `<a class="calendar-event ${signup.status === "pending" ? "conflict" : ""}" href="#/event/${event.id}" aria-label="${esc(event.title)} · ${esc(signup.status)}"><span aria-hidden="true">${signup.status === "pending" ? "◷" : "✓"}</span> ${esc(event.title)}</a>`).join("")}
+    </div>`);
+  }
+  return `${pageHead("Calendar & availability", "Select a day to mark it unavailable. Select it again to clear it.",`<button class="button button-light" data-action="download-ics">Download calendar (.ics)</button><button class="button button-primary" data-action="google-calendar">Add next shift to Google Calendar</button>`)}
     <div class="calendar-layout">
-      <article class="card calendar"><div class="calendar-head"><div class="calendar-month"><button class="icon-button" data-action="calendar-month" data-delta="-1" aria-label="Previous month">←</button><h2>${esc(monthTitle)}</h2><button class="icon-button" data-action="calendar-month" data-delta="1" aria-label="Next month">→</button></div><div class="tag-row"><span class="tag">✓ Approved</span><span class="tag tag-coral">◷ Pending</span></div></div><div class="calendar-grid">${["SUN","MON","TUE","WED","THU","FRI","SAT"].map((day)=>`<div class="weekday">${day}</div>`).join("")}${days.join("")}</div></article>
+      <article class="card calendar">
+        <div class="calendar-head">
+          <div class="calendar-month"><button class="icon-button" data-action="calendar-month" data-delta="-1" aria-label="Previous month">←</button><h2>${esc(monthTitle)}</h2><button class="icon-button" data-action="calendar-month" data-delta="1" aria-label="Next month">→</button></div>
+          <div class="tag-row"><span class="tag">✓ Approved</span><span class="tag tag-coral">◷ Pending</span><span class="tag availability-legend"><span aria-hidden="true"></span>Unavailable</span></div>
+        </div>
+        <p class="calendar-drag-hint">Drag from an open day to block a range, or from a shaded day to clear it.</p>
+        <div class="calendar-grid" data-availability-grid>${["SUN","MON","TUE","WED","THU","FRI","SAT"].map(day => `<div class="weekday">${day}</div>`).join("")}${days.join("")}</div>
+      </article>
       <aside class="calendar-availability">
         <section class="card">
           <header class="dashboard-section-head"><h2>Weekly availability</h2><a class="dashboard-section-link" href="#/profile/availability">Edit<span class="sr-only"> weekly availability</span></a></header>
           ${student.availability.length ? `<ul class="availability-list">${student.availability.map(item => `<li>${esc(item)}</li>`).join("")}</ul>` : '<p>No weekly availability set.</p>'}
         </section>
         <section class="card" aria-labelledby="unavailable-dates-title">
-          <h2 id="unavailable-dates-title">Unavailable dates</h2>
+          <h2 id="unavailable-dates-title" tabindex="-1">Unavailable dates</h2>
           ${state.unavailableDates.length ? `<ul class="unavailable-date-list">${[...state.unavailableDates].sort().map(date => `<li>
             <time datetime="${esc(date)}">${formatDate(date)}</time>
             <button type="button" class="button-link" data-action="remove-unavailable" data-date="${esc(date)}" aria-label="Remove ${formatDate(date)}">Remove</button>
           </li>`).join("")}</ul>` : '<p>No unavailable dates.</p>'}
-          <form class="unavailable-date-form" data-form="add-unavailable">
-            <div class="field"><label for="unavailable-date">Date to mark unavailable</label><input id="unavailable-date" name="date" type="date" required></div>
-            <button class="button button-light" type="submit">Add date</button>
-          </form>
         </section>
       </aside>
     </div>`;
@@ -671,27 +683,29 @@ function render() {
   try { content=(views[safeRoute]||views.dashboard)(); title=safeRoute==="explore" ? ({calendar:"Opportunity calendar",map:"Opportunity map"}[id] || "Opportunities") : names[safeRoute]||"Dashboard"; }
   catch(error) { console.error(error); content=`${pageHead("This page couldn’t load.")}<a class="button button-primary" href="#/dashboard">Return to dashboard</a>`; title="Error"; }
   app.innerHTML=shell(content,safeRoute); document.title=`${title} | CivicShift`;
+  const availabilityGrid = app.querySelector("[data-availability-grid]");
+  if (availabilityGrid) installAvailabilityDrag(availabilityGrid, updateUnavailableDates);
 }
 
 
-function updateUnavailableDate(date, unavailable, focusSelector) {
-  if (state.role !== "student") return;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) {
-    showToast("Choose a valid date.");
-    return;
-  }
+function updateUnavailableDates(dates, unavailable, focusDate) {
+  if (applySession()?.role !== "student") return;
   const student = currentUser();
-  const dates = state.unavailableByUser[student.id] || [];
-  if (dates.includes(date) === unavailable) {
-    showToast(unavailable ? "That date is already unavailable." : "That date is already available.");
-    return;
+  const currentDates = new Set(state.unavailableByUser[student.id]);
+  const changedDates = dates.filter(date => currentDates.has(date) !== unavailable);
+  if (!changedDates.length) return;
+  for (const date of changedDates) {
+    if (unavailable) currentDates.add(date);
+    else currentDates.delete(date);
   }
-  state.unavailableDates = unavailable ? [...dates, date] : dates.filter(item => item !== date);
+  state.unavailableDates = [...currentDates];
   state.unavailableByUser[student.id] = state.unavailableDates;
   saveState();
   render();
-  document.querySelector(focusSelector)?.focus({preventScroll:true});
-  showToast(unavailable ? "Date marked unavailable." : "Date marked available.");
+  const day = [...app.querySelectorAll('[data-action="toggle-availability"]')].find(button => button.dataset.date === focusDate);
+  (day || app.querySelector("#unavailable-dates-title"))?.focus({preventScroll:true});
+  const count = changedDates.length;
+  showToast(`${count === 1 ? "Date" : `${count} dates`} marked ${unavailable ? "unavailable" : "available"}.`);
 }
 
 function showToast(message) {
@@ -805,7 +819,7 @@ document.addEventListener("click",(event)=>{
   if (action === "toggle-availability" || action === "remove-unavailable") {
     const date = target.dataset.date;
     const unavailable = action === "toggle-availability" && !state.unavailableDates.includes(date);
-    updateUnavailableDate(date, unavailable, action === "toggle-availability" ? `[data-action="toggle-availability"][data-date="${date}"]` : "#unavailable-date");
+    updateUnavailableDates([date], unavailable, action === "toggle-availability" ? date : null);
     return;
   }
   if(action==="report-concern") openConcernDialog(target.dataset.event);
@@ -845,10 +859,6 @@ document.addEventListener("submit",(event)=>{
     }
     render();
     document.querySelector(".opportunity-filter-panel summary")?.focus({preventScroll:true});
-    return;
-  }
-  if (kind === "add-unavailable") {
-    updateUnavailableDate(String(data.get("date") || ""), true, "#unavailable-date");
     return;
   }
   if(kind==="profile"){

@@ -417,14 +417,74 @@ body.dark .journey-page {
   font-size: var(--text-caption);
 }
 .unavailable-date-list .button-link:hover { text-decoration: underline; }
-.unavailable-date-form {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: .5rem;
-  margin-top: .6rem;
+.calendar-layout > .calendar { padding: 0; align-self: start; }
+.calendar-layout .calendar-head { flex-wrap: wrap; gap: .65rem 1rem; }
+.calendar-drag-hint {
+  display: none;
+  margin: 0;
+  padding: .65rem 1.25rem;
+  color: var(--soft);
+  font-size: var(--text-caption);
 }
-.unavailable-date-form .field { flex: 1 1 9.5rem; min-width: 0; }
+[data-availability-grid] {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  user-select: none;
+  border-block-start: 1px solid var(--line);
+}
+[data-availability-grid] > [data-availability-day] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  padding-block-start: 2.1rem;
+}
+[data-availability-grid] .weekday { font-size: .7rem; }
+[data-availability-day] .day-number {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  border: 0;
+  padding: .4rem .5rem;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-label);
+}
+[data-availability-day] .day-number:focus-visible { outline-offset: -3px; }
+[data-availability-day] .calendar-event {
+  position: relative;
+  margin-top: 0;
+  font-size: .675rem;
+  overflow-wrap: anywhere;
+}
+[data-availability-grid] :is(.calendar-unavailable, [data-availability-preview="block"]),
+.availability-legend > span {
+  background: repeating-linear-gradient(-45deg, transparent 0 5px, color-mix(in srgb, var(--blue) 19%, transparent) 5px 8px), var(--blue-soft);
+}
+[data-availability-grid] [data-availability-preview="clear"] { background: var(--paper); }
+.availability-legend { gap: .3rem; }
+.availability-legend > span {
+  width: .75rem;
+  height: .75rem;
+  border: 1px solid currentColor;
+}
+@media (any-hover: hover) {
+  .calendar-drag-hint { display: block; }
+  [data-availability-day]:not([data-availability-preview]) .day-number:hover { box-shadow: inset 0 0 0 1px var(--blue); }
+}
+@media (forced-colors: active) {
+  [data-availability-grid] :is(.calendar-unavailable, [data-availability-preview="block"]) .day-number,
+  .availability-legend > span {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  [data-availability-grid] [data-availability-preview="clear"] .day-number {
+    background: Canvas;
+    color: CanvasText;
+  }
+}
 .profile-privacy-fields { align-items: start; }
 .profile-visibility-select { position: relative; }
 .profile-visibility-select select { appearance: none; min-height: 43px; padding-inline-end: 2.5rem; }

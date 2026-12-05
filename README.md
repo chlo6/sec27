@@ -87,7 +87,7 @@ This is a presentation update: saved data, matching, registration, waitlist offe
 
 ## Gamified walkthrough
 
-Use fictional demo personas; do not enter real private data. `#/login` offers username/password entry, `#/progress` shows private progress, and `#/leaderboard` shows opted-in students from the same school.
+Use fictional demo personas, do not enter real private data. `#/login` offers username/password entry, `#/progress` shows private progress, and `#/leaderboard` shows opted-in students from the same school.
 
 1. As **Maya Chen**, open Community Garden Crew. Her **Setup** registration is already approved. Confirm readiness before October 17 at 08:00. In Profile, optionally join the school team and opt into the leaderboard with an alias.
 2. Switch to **Nina Alvarez / Nonprofit Organizer**. In the roster, advance the demo clock to **2026-10-17 08:00** and generate a Setup code.

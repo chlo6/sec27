@@ -42,7 +42,7 @@ function galleryItem(event) {
     <a href="#/event/${encodeURIComponent(event.id)}" aria-label="Open brief for ${title}">
       <img src="${opportunityPhoto(event)}" alt="${escapeHTML(opportunityPhotoAlt(event))}" width="800" height="540" decoding="async" draggable="false">
       <h2>${title}</h2>
-      <span class="gallery-open-indicator" aria-hidden="true">${opportunityIcon("arrow")}</span>
+      <span class="gallery-open-indicator" aria-hidden="true">${opportunityIcon("arrow")}${opportunityIcon("arrow")}</span>
     </a>
   </article>`;
 }

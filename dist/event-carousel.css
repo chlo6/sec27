@@ -25,5 +25,7 @@ body.dark .ec-spots.full { color: #f09a85; }
   .ec-card { scroll-snap-align: start; }
   .ec-card[aria-hidden="true"], .ec-toggle { display: none; }
 }
-.journey-page .ec { margin: clamp(1.5rem, 3vw, 2.5rem) 0 0; }
+.journey-page .ec { margin: 0 0 clamp(1.25rem, 2.5vw, 2rem); }
+.journey-page .ec-card { width: 220px; }
+@media (max-width: 640px) { .journey-page .ec-card { width: 190px; } }
 .journey-page .ec-head h2 { font: 500 1.15rem/1.3 Georgia, serif; letter-spacing: -.01em; }

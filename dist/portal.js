@@ -198,6 +198,7 @@ function dashboardView() {
   }).join("");
   return `<div class="journey-page">
     <header class="journey-greeting"><h1>Welcome, ${esc(name)}.</h1></header>
+    ${user.role === "student" ? eventCarousel(state.events, state.clock) : ""}
     <section class="journey-sheet" aria-labelledby="next-step-title">
       <div class="journey-copy">
         <p class="journey-context">${esc(step.context)}</p>
@@ -208,7 +209,6 @@ function dashboardView() {
       </div>
       <aside class="journey-path" aria-label="Your workflow"><ol class="journey-stages">${stages}</ol></aside>
     </section>
-    ${user.role === "student" ? eventCarousel(state.events, state.clock) : ""}
     <details class="journey-secondary"><summary>${overview[0]}</summary><div class="journey-secondary-content">${overview[1]()}</div></details>
   </div>`;
 }

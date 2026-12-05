@@ -20,8 +20,12 @@ h1,h2,h3 { text-wrap:balance; }
 .button:hover { transform:none; }
 .button-primary:hover { background:color-mix(in srgb, var(--blue-button) 86%, #000); color:#fff; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .button-primary { transition: background-color .18s ease-out, translate .18s ease-out; }
-  .button-primary:hover { translate: 0 -2px; }
+  .button-primary { transition: background-color .22s ease-out, translate .22s ease-out, scale .22s ease-out, box-shadow .22s ease-out; }
+  .button-primary:hover {
+    translate: 0 -3px;
+    scale: 1.045;
+    box-shadow: 0 5px 12px color-mix(in srgb, var(--blue-button) 30%, transparent);
+  }
 }
 .card { border-radius:3px; box-shadow:none; padding:var(--card-padding); }
 .card-head h2,.card-head h3 { font-size:18px; }

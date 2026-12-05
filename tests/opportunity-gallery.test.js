@@ -12,8 +12,8 @@ test("the gallery renders every matching opportunity in the supplied order witho
   const gallery = opportunityGallery(events, false);
   const links = [...gallery.matchAll(/href="#\/event\/([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(links, events.map(event => event.id));
-  assert.match(gallery, /24 fictional opportunities/);
-  assert.match(gallery, /href="photo-credits\.html"/);
+  assert.match(gallery, /24 opportunities/);
+  assert.doesNotMatch(gallery, /fictional|photo-credits/i);
   assert.doesNotMatch(gallery, />\s*(Next|Previous)\s*</);
 });
 
@@ -49,7 +49,7 @@ test("a gallery item links its real photo and its single escaped title to the br
 test("saved and ordinary empty searches explain their result and single matches use singular copy", () => {
   assert.match(opportunityGallery([], true), /No saved matches/);
   assert.match(opportunityGallery([], false), /No matching opportunities/);
-  assert.match(opportunityGallery([{id: "evt-garden", title: "Garden"}], false), /1 fictional opportunity</);
+  assert.match(opportunityGallery([{id: "evt-garden", title: "Garden"}], false), /1 opportunity</);
 });
 
 test("each Opportunities view provides the same three text links with the current view selected", () => {

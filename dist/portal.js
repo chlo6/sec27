@@ -6,7 +6,7 @@ import { CATEGORIES, DEMO_TODAY, ROLE_LABELS } from "./data.js";
 import { STORAGE_KEY, INITIAL_CLOCK, seedState, loadState, persistState } from "./state.js?v=9";
 import { act, eligibility, canManage, canReviewHour, recommendations, verifiedHours, reportData, studentCSV, hoursCSV, reportCSV, calendarFile } from "./domain.js";
 import { publishedStoriesByEvent, storiesView } from "./community.js?v=16";
-import { navigationRoutes, workspaceNav } from "./navigation.js?v=1";
+import { navigationRoutes, workspaceNav } from "./navigation.js?v=2";
 import { evaluateGame, reputationPoints } from "./game.js";
 import { progressView, leaderboardView, progressSnapshot, studentShiftTools, codePanel, assessmentPanel, absencePanel, rulesPanel } from "./game-ui.js?v=14";
 import { installAssistant } from "./assistant.js?v=4";
@@ -14,7 +14,7 @@ import { opportunityCalendarView } from "./opportunity-calendar.js?v=3";
 import { PUBLIC_CALENDAR_URL } from "./opportunity-feed.js";
 import { TEST_ACCOUNTS, DEMO_PASSWORD, authenticate, loadSession, startSession, endSession } from "./local-session.js?v=1";
 import { installPhotoGaze } from "./photo-gaze.js?v=3";
-import { opportunityGallery, opportunityViewLinks, opportunityPhoto, opportunityPhotoAlt, opportunityIcon } from "./opportunity-gallery.js?v=4";
+import { opportunityGallery, opportunityViewLinks, opportunityPhoto, opportunityPhotoAlt, opportunityIcon, flowArrow } from "./opportunity-gallery.js?v=5";
 import { installOpportunitySwipes } from "./opportunity-swipe.js?v=1";
 import { eventCarousel, installEventCarousel } from "./event-carousel.js?v=2";
 
@@ -276,7 +276,7 @@ function exploreView() {
       <form id="opportunity-filters" class="filter-bar" data-form="filters"><div class="field"><label for="category">Category</label><select id="category" name="category"><option value="all">All categories</option>${CATEGORIES.map((category)=>`<option ${ui.category===category?"selected":""}>${esc(category)}</option>`).join("")}</select></div><div class="field"><label for="location">Location</label><select id="location" name="location"><option value="all">Any location</option><option value="in person" ${ui.location==="in person"?"selected":""}>In person</option><option value="virtual" ${ui.location==="virtual"?"selected":""}>Virtual / hybrid</option></select></div><div class="field"><label for="availability">Shifts</label><select id="availability" name="availability"><option value="all">All shifts</option><option value="open" ${ui.availability==="open"?"selected":""}>Open shifts only</option><option value="match" ${ui.availability==="match"?"selected":""}>Matches my profile</option></select></div><div class="field"><label for="date-range">When</label><select id="date-range" name="dateRange"><option value="all">All upcoming dates</option><option value="week" ${ui.dateRange==="week"?"selected":""}>Next seven days</option></select></div><div class="field"><label for="sort">Sort</label><select id="sort" name="sort"><option value="relevance" ${ui.sort==="relevance"?"selected":""}>Relevance</option><option value="newest" ${ui.sort==="newest"?"selected":""}>Newly posted</option><option value="date" ${ui.sort==="date"?"selected":""}>Date</option><option value="spots" ${ui.sort==="spots"?"selected":""}>Most open spots</option></select></div><button class="button button-primary" type="submit">Apply</button></form></details>
     ${savedToggle}</section>
     ${view === "grid" ? opportunityGallery(events, ui.savedOnly) : `<section class="photo-results" aria-label="Opportunity results">
-      <div class="card-head"><h2>${events.length} fictional ${events.length === 1 ? "opportunity" : "opportunities"}${view === "calendar" ? " across all dates" : ""}</h2></div>
+      <div class="card-head"><h2>${events.length} ${events.length === 1 ? "opportunity" : "opportunities"}${view === "calendar" ? " across all dates" : ""}</h2></div>
       ${view === "calendar" ? opportunityCalendarView(events,state.clock,subId,calendarFilters) : mapView(events,calendarFilters)}
     </section>`}</div>`;
 }
@@ -324,7 +324,7 @@ function mapView(events, {openOnly = false, allowedShiftIds} = {}) {
   const local = events.filter(event => event.locationType?.toLowerCase() !== "virtual");
   return `<section class="opportunity-map-view" aria-label="Map of opportunities">
     ${pins ? `<div class="location-map" role="group" aria-label="Opportunity locations">
-      <p class="map-caption">Fictional locations · approximate positions</p>${pins}</div>` : ""}
+      <p class="map-caption">Approximate locations</p>${pins}</div>` : ""}
     <div class="map-directory">
       ${local.length ? `<section><h2>Location guide</h2><ul>${local.map(entry).join("")}</ul></section>` : ""}
       ${online.length ? `<section><h2>Online opportunities</h2><ul>${online.map(entry).join("")}</ul></section>` : ""}
@@ -599,9 +599,9 @@ function helpView() {
       <details><summary>Who verifies hours?</summary><p>The organizer or an admin checks attendance and reviews the time card under Approvals.</p></details>
       <details><summary>What can counselors see?</summary><p>Counselors can view and export verified hours for students at their school.</p></details>
       <details><summary>Where do reminders appear?</summary><p>In Notifications. Email and SMS are simulated.</p></details>
-    </article><article class="card"><h2>Shortcuts</h2><nav aria-label="Help shortcuts" class="quick-actions">
-      ${tasks[state.role].map(([route,label]) => `<a class="qa" href="#/${route}"><strong>${label}</strong><span aria-hidden="true">→</span></a>`).join("")}
-      <a class="qa" href="#/notifications"><strong>Notification settings</strong><span aria-hidden="true">→</span></a>
+    </article><article class="card"><h2>Shortcuts</h2><nav aria-label="Help shortcuts" class="help-shortcuts">
+      ${[...tasks[state.role], ["notifications", "Notification settings"]].map(([route, label]) =>
+        `<a class="help-shortcut flow-label" href="#/${route}"><strong>${label}</strong>${flowArrow()}</a>`).join("")}
     </nav></article></section>`;
 }
 
@@ -613,6 +613,7 @@ function aboutView() {
       <details><summary>School service goal</summary><p>Students who join their school team pool verified hours toward a weekly goal.</p></details>
     </article><article class="card"><h2>About the prototype</h2>
       <p>Shared test accounts use fictional records saved in this browser. Messages stay local. Consent and check-in use demo records. Use fictional personal details.</p>
+      <p><a href="photo-credits.html">Photo credits</a></p>
       <button class="button button-danger" data-action="reset-demo">Reset demo data</button>
     </article></section>${rulesPanel()}`;
 }

@@ -36,23 +36,27 @@ export function opportunityPhotoAlt(event) {
   return opportunityPhotoSubjects[eventArtName(event, "community")] || "Community volunteering";
 }
 
+export function flowArrow() {
+  return `<span class="flow-arrow" aria-hidden="true">${opportunityIcon("arrow")}${opportunityIcon("arrow")}</span>`;
+}
+
 function galleryItem(event) {
   const title = escapeHTML(event.title);
   return `<article class="gallery-item">
     <a href="#/event/${encodeURIComponent(event.id)}" aria-label="Open brief for ${title}">
       <img src="${opportunityPhoto(event)}" alt="${escapeHTML(opportunityPhotoAlt(event))}" width="800" height="540" decoding="async" draggable="false">
-      <div class="gallery-card-footer">
+      <div class="gallery-card-footer flow-label">
         <h2>${title}</h2>
-        <span class="gallery-open-indicator" aria-hidden="true">${opportunityIcon("arrow")}${opportunityIcon("arrow")}</span>
+        ${flowArrow()}
       </div>
     </a>
   </article>`;
 }
 
 export function opportunityGallery(events, savedOnly) {
-  const count = `${events.length} fictional ${events.length === 1 ? "opportunity" : "opportunities"}`;
+  const count = `${events.length} ${events.length === 1 ? "opportunity" : "opportunities"}`;
   return `<section class="photo-results" aria-label="Opportunity results">
-    <div class="gallery-summary"><p aria-live="polite">${count}</p><a href="photo-credits.html">Photo credits</a></div>
+    <div class="gallery-summary"><p aria-live="polite">${count}</p></div>
     ${events.length
       ? `<div class="opportunity-gallery">${events.map(galleryItem).join("")}</div>`
       : `<div class="empty"><div><h2>${savedOnly ? "No saved matches" : "No matching opportunities"}</h2><p>Change your search or filters.</p></div></div>`}

@@ -167,7 +167,7 @@
   .workspace-chevron { transition: transform .18s ease-out; }
   @media (hover: hover) {
     .workspace-destination > span:first-child { transition: translate .18s ease-out; }
-    .workspace-destination:hover > span:first-child { translate: 3px; }
+    .workspace-destination:hover > span:first-child { translate: 5px; }
   }
 }
 

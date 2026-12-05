@@ -1,13 +1,13 @@
 import {escapeHTML} from "./community.js?v=16";
 import {ROLE_LABELS} from "./data.js";
 
-const notifications = ["notifications", "Read notifications"];
+const notifications = ["notifications", "Notifications"];
 
 function accountGroup(preview, links = []) {
   return {
     title: "Help & account",
     preview,
-    links: [...links, ["help", "Get help with CivicShift"], ["about", "Learn about CivicShift"]],
+    links: [...links, ["help", "Help Center"], ["about", "About CivicShift"]],
     accountTools: true,
   };
 }
@@ -18,50 +18,50 @@ const workspaces = {
     hint: "Schedule, hours & goals",
     groups: [
       {
-        title: "Plan my service",
+        title: "Schedule",
         preview: "My shifts, availability and updates",
         links: [
-          ["calendar", "See my scheduled shifts"],
-          ["profile", "Edit my profile and availability"],
+          ["calendar", "My calendar"],
+          ["profile", "Profile & availability"],
           notifications,
         ],
       },
       {
-        title: "Track my service",
+        title: "Progress & hours",
         preview: "Time cards, goals and recognition",
         links: [
-          ["hours", "Log hours and review time cards"],
-          ["progress", "Check my goals and reputation"],
-          ["portfolio", "View my service portfolio"],
-          ["leaderboard", "See my school leaderboard"],
+          ["hours", "Hours & time cards"],
+          ["progress", "Progress"],
+          ["portfolio", "Portfolio"],
+          ["leaderboard", "Leaderboard"],
         ],
       },
       accountGroup("Help center, assistant and settings"),
     ],
   },
   organizer: {
-    trigger: "Manage volunteering",
+    trigger: "Organizer tools",
     hint: "Events & volunteers",
     groups: [
       {
-        title: "Run an event",
+        title: "Events & volunteers",
         preview: "Shifts, attendance and announcements",
         links: [
-          ["events", "Create or edit my events"],
-          ["roster", "Check in volunteers"],
-          ["communications", "Send an announcement"],
+          ["events", "Events & shifts"],
+          ["roster", "Check-in"],
+          ["communications", "Announcements"],
         ],
       },
       {
-        title: "Review volunteer service",
+        title: "Approvals & reports",
         preview: "Signup requests, time cards and reports",
         links: [
-          ["approvals", "Review signups and verify hours"],
-          ["reports", "View our impact report"],
+          ["approvals", "Signups & hours"],
+          ["reports", "Impact report"],
         ],
       },
       accountGroup("Organization profile, notifications and help", [
-        ["profile", "Edit our organization profile"],
+        ["profile", "Organization profile"],
         notifications,
       ]),
     ],
@@ -71,30 +71,30 @@ const workspaces = {
     hint: "Reviews & oversight",
     groups: [
       {
-        title: "Coordinate events",
+        title: "Event management",
         preview: "Event listings, attendance and updates",
         links: [
-          ["events", "Manage all events and shifts"],
-          ["roster", "Record volunteer attendance"],
-          ["stories", "Publish community stories"],
-          ["communications", "Send an announcement"],
+          ["events", "Events & shifts"],
+          ["roster", "Attendance"],
+          ["stories", "Community stories"],
+          ["communications", "Announcements"],
         ],
       },
       {
-        title: "Review requests",
+        title: "Reviews",
         preview: "Approvals, access and reported concerns",
         links: [
-          ["approvals", "Review applications, signups and hours"],
-          ["people", "Review people and access"],
-          ["safety", "Resolve reported concerns"],
+          ["approvals", "Approvals"],
+          ["people", "People & access"],
+          ["safety", "Reported concerns"],
         ],
       },
       {
-        title: "Monitor the program",
+        title: "Reports & activity",
         preview: "Platform reports and audit history",
         links: [
-          ["reports", "View platform reports"],
-          ["activity", "Inspect the activity log"],
+          ["reports", "Platform reports"],
+          ["activity", "Activity log"],
         ],
       },
       accountGroup("Notifications, help and settings", [notifications]),
@@ -106,10 +106,10 @@ const workspaces = {
     aliases: {reports: "students"},
     groups: [
       {
-        title: "Review school service",
+        title: "School service",
         preview: "Student hours, goal progress and exports",
         links: [
-          ["students", "Review and export student hours"],
+          ["students", "Student hours"],
         ],
       },
       accountGroup("Notifications, help and settings", [notifications]),

@@ -11,6 +11,7 @@ import { opportunityCalendarView } from "./opportunity-calendar.js?v=2";
 import { PUBLIC_CALENDAR_URL } from "./opportunity-feed.js";
 import { TEST_ACCOUNTS, DEMO_PASSWORD, authenticate, loadSession, startSession, endSession } from "./local-session.js?v=1";
 import { installOpportunitySwipes } from "./opportunity-swipe.js?v=1";
+import { eventCarousel, installEventCarousel } from "./event-carousel.js?v=1";
 
 const app = document.querySelector("#app");
 const dialog = document.querySelector("#app-dialog");
@@ -183,6 +184,7 @@ function dashboardView() {
       </div>
       <aside class="journey-path" aria-label="Your workflow"><ol class="journey-stages">${stages}</ol></aside>
     </section>
+    ${user.role === "student" ? eventCarousel(state.events, state.clock) : ""}
     <details class="journey-secondary"><summary>${overview[0]}</summary><div class="journey-secondary-content">${overview[1]()}</div></details>
   </div>`;
 }
@@ -278,6 +280,7 @@ function exploreView() {
   if (ui.sort==="spots") events.sort((a,b)=>futureOpenSpots(b)-futureOpenSpots(a));
   if (ui.sort==="relevance") { const scoreMap=new Map(recommendedEvents(student,99).map((item)=>[item.event.id,item.score])); events.sort((a,b)=>(scoreMap.get(b.id)||0)-(scoreMap.get(a.id)||0)); }
   return `${pageHead("Opportunities", "", `<nav class="opportunity-view-tabs" data-opportunity-views aria-label="Opportunity view">${[["grid","Cards"],["calendar","Calendar"],["map","Map"]].map(([key,label])=>`<a href="#/explore${key==="grid"?"":`/${key}`}" ${view===key?'aria-current="page"':""}>${label}</a>`).join("")}</nav>`)}
+    ${view==="grid"?eventCarousel(state.events, state.clock, { allLink: false }):""}
     <section class="opportunity-controls" aria-label="Search and filter opportunities">
     <div class="opportunity-search" role="search" aria-label="Opportunities"><label class="sr-only" for="search">Search opportunities</label>
       <input type="search" form="opportunity-filters" id="search" name="search" value="${esc(ui.search)}" placeholder="Search opportunities">
@@ -815,6 +818,7 @@ document.addEventListener("click",event=>{document.querySelectorAll(".portal-men
 window.addEventListener("hashchange",()=>{render();document.querySelector("#workspace")?.focus({preventScroll:true});window.scrollTo({top:0,behavior:"instant"});});
 window.addEventListener("storage",event=>{if(event.key===STORAGE_KEY){state=loadState();render();}});
 installAssistant({getState:()=>{applySession();return state;},runAction:runDomainAction});
+installEventCarousel();
 installOpportunitySwipes({
   getView:()=>{if(!session||routeInfo().route!=="explore")return null;const id=routeInfo().id;return id==="calendar"||id==="map"?id:"cards";},
   navigate:view=>{location.hash=view==="cards"?"#/explore":`#/explore/${view}`;}

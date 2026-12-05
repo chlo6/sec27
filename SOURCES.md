@@ -57,3 +57,7 @@ All new quest icons, badges, game layouts and fictional examples are original HT
 
 - Each card uses a 44px save button and a clearly labeled **View shifts** button with a 44px minimum height. [Fitts’s Law](https://lawsofux.com/fittss-law/)
 - Search and filters share a bordered panel. Each card also groups its location, time, and eligibility in a separate bordered area. [Law of Common Region](https://lawsofux.com/law-of-common-region/)
+
+## Event illustrations
+
+The ten illustrations in `dist/images/events/` were drawn for CivicShift as original SVG artwork. They contain no third-party images and need no attribution.

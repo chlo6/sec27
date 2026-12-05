@@ -10,7 +10,7 @@ The competition document informed the project's focus on accessibility, responsi
 
 - CivicShift logo mark: original inline SVG created for this project.
 - Dashboard, calendar, icons, and paper surfaces use original HTML, CSS, and SVG created for this project.
-- The opportunity gallery uses original AI-generated illustrative photographs of volunteer activities, a calendar, and a map. The neighborhood map uses an original schematic street plan. These assets are bundled in `dist/assets/opportunities/`.
+- The opportunity office uses original AI-generated photographs of volunteer activities and two responsive views of a contemporary skyline office. Clickable volunteer notes use the event records. The desk calendar and map open their respective views. The neighborhood map uses an original schematic street plan. These assets are bundled in `dist/assets/opportunities/`.
 - Minimal quest-board paper surfaces, folded corners, and cause stamps: original CSS and inline SVG created for this project. Personal quest marks use original styling and standard text symbols.
 - No stock photography, external icon library, website template, or third-party visual asset is used in the current website or demonstration portal.
 

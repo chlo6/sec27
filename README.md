@@ -60,7 +60,7 @@ All accounts use the public test password **`password123`**. Use **Menu → Sign
 
 The sign-in form rejects incorrect credentials and opens the account's permitted screens. The tab session survives reloads and is cleared by Sign out. This is a prototype role-selection flow, not real authentication: credentials and all fictional records are client-side. The app stores only the account identity in sessionStorage, never the entered password. Saved service records stay in localStorage. No real account or private data should depend on these checks.
 
-In Opportunities, swipe left for **Cards → Calendar → Map**, or right to go back. Swipes stop at the first/last view. Vertical scrolling and pinch zoom remain available; the tabs also work with clicks and keyboard navigation.
+In Opportunities, swipe left for **Bulletin board → Calendar → Map**, or right to go back. Swipes stop at the first/last view. Vertical scrolling and pinch zoom remain available; the desk objects also work with clicks and keyboard navigation.
 
 ## After sign-in
 
@@ -70,7 +70,7 @@ Organizers see attendance or a review task for their own events. Admins see the 
 
 ## Opportunities and personal quests
 
-In **Opportunities**, select a volunteer photo to open its brief with tasks, requirements, location, and available shifts. The calendar and map photos open the schedule and location guide. Desktop photos follow pointer movement within their frames. Touch, keyboard, and reduced-motion modes open the same briefs with a stationary photo. Search, filters, and saved opportunities carry across all three views. Published community stories appear on related event pages and are included in keyword search. Use **Saved only** to find bookmarked opportunities. Previously saved quests carry over as bookmarks for their linked events.
+In **Opportunities**, the office bulletin board shows four photo notes at a time. Select a note to open the volunteer brief, or use **Next** and **Previous** below the desk to browse the other notes. The calendar and folded map on the desk open the schedule and location guide. The office shifts gently with the pointer on desktop. Touch and reduced-motion settings keep the scene still. Search, filters, and saved opportunities carry across all three views. Published community stories appear on related event pages and are included in keyword search. Use **Saved only** to find bookmarked opportunities. Previously saved quests carry over as bookmarks for their linked events.
 
 Open **Menu → Progress** for personal quest badges, reputation, and the school service goal. Use **Menu → My calendar** to see your own schedule.
 

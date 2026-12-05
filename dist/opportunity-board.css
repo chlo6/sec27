@@ -1,91 +1,136 @@
-/* Photographic index. Only the image links to the brief. */
-.opportunity-board {
+/* Real photographs printed on removable notes. The scene sizes and positions the board. */
+.office-notes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-  gap: clamp(2rem, 4vw, 3.4rem) clamp(1.25rem, 2.4vw, 2.25rem);
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: clamp(7px, 1.45vw, 22px);
 }
-.gallery-item { min-width: 0; }
-.gallery-photo {
-  display: block;
+.office-note {
+  --note-paper: #fff8e1;
+  --note-tilt: -.9deg;
   position: relative;
-  overflow: hidden;
-  aspect-ratio: 3 / 2;
-  border-radius: 4px;
-  background: var(--sheet);
-  cursor: pointer;
+  min-width: 0;
+  min-height: 0;
+  container: note / size;
+  background: var(--note-paper);
+  color: #23292b;
+  border-radius: 1px 2px 3px 1px;
+  box-shadow: 0 2px 3px #493d332b, 2px 5px 8px -5px #30221982;
+  transform: rotate(var(--note-tilt));
 }
-.gallery-photo img {
-  display: block;
+.office-note:nth-child(4n + 2) { --note-paper: #eef4f6; --note-tilt: .8deg; }
+.office-note:nth-child(4n + 3) { --note-paper: #f7eee6; --note-tilt: .5deg; }
+.office-note:nth-child(4n) { --note-paper: #f6f4e8; --note-tilt: -.5deg; }
+.office-note::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  top: -4px;
+  left: 41%;
+  width: 18%;
+  height: clamp(7px, .9vw, 12px);
+  transform: rotate(-2.5deg);
+  background: #e5d9b9be;
+  box-shadow: inset 0 1px #fff5;
+}
+.office-note:nth-child(even)::before { transform: rotate(3deg); }
+.office-note-open {
+  display: grid;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(8px, 3.8cqw, 16px);
+  padding: clamp(6px, 3.5cqw, 14px);
+  text-decoration: none;
+  color: inherit;
 }
-.gallery-caption {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: .24rem .75rem;
-  padding-top: .92rem;
-  color: var(--ink);
+.office-note .office-note-open:is(:hover, :focus-visible) { text-decoration: none; }
+.office-note:has(.office-note-open:hover) { box-shadow: 0 2px 6px #493d3355, 2px 5px 8px -4px #30221982; }
+.office-note-print {
+  min-height: 0;
+  min-width: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: 1px;
+  background: #e6e6dc;
 }
-.gallery-category {
-  grid-column: 1 / -1;
-  margin-right: 40px;
-  color: var(--soft);
-  font-size: .69rem;
-  font-weight: 700;
-  letter-spacing: .075em;
-  text-transform: uppercase;
-  line-height: 1.55;
+.office-note-print img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.office-note-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  line-height: 1.2;
 }
-.gallery-save {
+.office-note-copy h2 {
+  margin: 0 0 .32em;
+  color: #252c31;
+  font: 650 clamp(14px, 6.6cqw, 25px)/1.1 Manrope, sans-serif;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.office-note-copy time, .office-note-spots {
+  font: 600 clamp(11px, 3.7cqw, 15px)/1.35 Manrope, sans-serif;
+  color: #47515a;
+}
+.office-note-spots { align-self: start; margin-top: .35em; color: #234669; }
+.office-note-save {
   position: absolute;
-  top: .2rem;
-  right: -.35rem;
+  z-index: 2;
+  top: 1px;
+  left: 1px;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  color: #263b50;
   background: transparent;
-  color: var(--soft);
   cursor: pointer;
 }
-.gallery-save svg { fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linejoin: round; }
-.gallery-save[aria-pressed="true"], .gallery-save:hover { color: var(--blue); }
-.gallery-save[aria-pressed="true"] svg { fill: currentColor; }
-.gallery-photo:focus-visible, .gallery-save:focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 4px;
+.office-note-save svg {
+  display: block;
+  box-sizing: content-box;
+  padding: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fffdf4f5;
+  box-shadow: 0 1px 3px #2a241c30;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
 }
-.gallery-caption h2 {
-  grid-column: 1 / -1;
-  margin: .05rem 36px .26rem 0;
-  font: 550 clamp(1.35rem, 2.1vw, 1.8rem)/1.18 Manrope, sans-serif;
-  letter-spacing: -.045em;
-  overflow-wrap: anywhere;
+.office-note-save[aria-pressed="true"] svg { color: #244d8c; fill: currentColor; }
+.office-note-save:hover svg { background: white; color: #1c4698; }
+.office-note-open:focus-visible, .office-note-save:focus-visible {
+  outline: 3px solid #2354a7;
+  outline-offset: 2px;
 }
-.gallery-caption p {
-  margin: 0;
-  color: var(--soft);
-  font-size: .8125rem;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
+.office-note:focus-within { z-index: 2; }
+@container note (max-width: 218px) {
+  .office-note-open {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 4px;
+    padding: clamp(4px, 4cqw, 8px);
+  }
+  .office-note-copy h2 { font-size: clamp(11px, 8.3cqw, 16px); margin: 0 0 2px; }
+  .office-note-copy time { font-size: clamp(10px, 6.4cqw, 12px); }
+  .office-note-spots { display: none; }
 }
-.gallery-when, .gallery-where { grid-column: 1 / -1; }
-.gallery-caption .gallery-entry, .gallery-places {
-  align-self: end;
-  margin-top: .4rem;
-  font-size: .76rem;
-  line-height: 1.45;
-}
-.gallery-places { color: var(--ink); font-weight: 700; text-align: right; }
-@media (max-width: 990px) {
-  .opportunity-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 610px) {
-  .opportunity-board { grid-template-columns: minmax(0, 1fr); gap: 2.15rem; }
+@container note (min-width: 219px) and (max-height: 135px) {
+  .office-note-copy h2 { font-size: clamp(13px, 5.7cqw, 19px); }
 }

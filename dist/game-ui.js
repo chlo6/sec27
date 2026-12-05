@@ -4,12 +4,48 @@ const x = (v='') => String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 const bar = (n,total,label) => `<div class="progress" role="progressbar" aria-label="${x(label)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${Math.min(n,total)}"><span style="width:${Math.min(100,n/total*100)}%"></span></div>`;
 const head = (title,copy='') => `<div class="page-head"><div><h1>${x(title)}</h1>${copy?`<p>${x(copy)}</p>`:''}</div></div>`;
 const student = (s,id) => s.users.find(u=>u.id===id);
+const shortTeamDate = new Intl.DateTimeFormat('en-US', {
+  month: 'numeric', day: 'numeric', year: '2-digit', timeZone: 'UTC',
+});
+const badgeArt = {
+  'first-step': '<path d="M4 19h5v-4h5v-4h5"/><path d="M13 5h6v6m0-6-6 6"/>',
+  'ready-to-help': '<rect x="6" y="5" width="12" height="15" rx="2"/><path d="M9 3v4m6-4v4M9 13l2 2 4-4"/>',
+  'cause-explorer': '<circle cx="12" cy="12" r="8"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
+  'service-milestone': '<circle cx="12" cy="9" r="5"/><path d="M9 13.5 7 20l5-2 5 2-2-6.5"/><path d="m10.5 9 1 1 2-2"/>',
+};
+
 export function questCards(s,id,compact=false) {
-  return `<div class="quest-list ${compact?'compact':''}">${quests(s,id).map(q=>`<article class="quest ${q.complete?'earned':''}"><span class="quest-mark" aria-hidden="true">${q.complete?'✓':'◇'}</span><div class="quest-copy"><h3>${x(q.title)}${q.complete?'<span class="sr-only"> · Badge earned</span>':''}</h3><p>${x(q.description)}</p><div class="quest-progress">${bar(q.current,q.target,q.title)}<small><strong>${Math.min(q.current,q.target)}</strong> / ${q.target}</small></div></div></article>`).join('')}</div>`;
+  const cards = quests(s,id).map(badge => {
+    const current = Math.min(badge.current, badge.target);
+    const progress = Math.round(100 * current / badge.target);
+    return `<details class="quest badge-${x(badge.id)}${badge.complete ? ' earned' : ''}" data-personal-badge>
+      <summary class="quest-summary">
+        <span class="quest-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${badgeArt[badge.id]}</svg></span>
+        <span class="quest-copy">
+          <span class="quest-title">${x(badge.title)}</span>
+          <span class="quest-status">${badge.complete ? 'Earned' : 'In progress'} <span aria-hidden="true">·</span> ${current} / ${badge.target}</span>
+          <span class="quest-meter" aria-hidden="true"><span style="width:${progress}%"></span></span>
+        </span>
+        <span class="quest-chevron" aria-hidden="true"></span>
+      </summary>
+      <p class="quest-description">${x(badge.description)}</p>
+    </details>`;
+  });
+  return `<div class="quest-list${compact ? ' compact' : ''}">${cards.join('')}</div>`;
 }
 export function teamCard(s,id) {
-  const t=schoolTeam(s,id);
-  return `<article class="card school-goal"><h2>${x(t.school)} team</h2><p>${x(t.start)} – ${x(t.end)} · ${t.members} ${t.members===1?'member':'members'}</p><div class="goal-number"><strong>${Number(t.hours).toFixed(2)}</strong><span>/ ${t.goal} verified hours</span></div>${bar(t.hours,t.goal,'School weekly service goal')}<a class="button button-link" href="#/profile">${t.optedIn?'Team settings':'Join team'} →</a></article>`;
+  const team = schoolTeam(s,id);
+  const date = value => `<time datetime="${x(value)}">${shortTeamDate.format(new Date(`${value}T12:00:00Z`))}</time>`;
+  return `<article class="card school-goal">
+    <div class="team-goal-heading">
+      <div><h2>${x(team.school)} team</h2>
+        <p class="team-goal-meta"><span>${date(team.start)} to ${date(team.end)}</span><span>${team.members} ${team.members === 1 ? 'member' : 'members'}</span></p>
+      </div>
+      <a class="button button-light" href="#/profile">${team.optedIn ? 'Team settings' : 'Join team'}</a>
+    </div>
+    <div class="goal-number"><strong>${team.hours}</strong><span>/ ${team.goal} verified hours</span></div>
+    ${bar(team.hours,team.goal,'School weekly service goal')}
+  </article>`;
 }
 export function progressSnapshot(s,id) {
   return `<article class="card"><div class="card-head"><h2>Personal badges</h2><a href="#/progress">Progress →</a></div>${questCards(s,id,true)}</article>${teamCard(s,id)}`;
@@ -23,7 +59,7 @@ export function rulesPanel() {
 }
 export function progressView(s,id) {
   const u=student(s,id),hours=verifiedHours(s,id),ledger=(s.reputation||[]).filter(r=>r.studentId===id).slice().reverse();
-  return `${head('Progress')}<section class="game-metrics"><article class="card hours-card"><h2>Verified service</h2><div class="goal-number"><strong>${hours.toFixed(2)}</strong><span>/ ${u.requirementGoal} hours</span></div>${bar(hours,u.requirementGoal,'Verified hours goal')}<a href="#/hours">Time cards →</a></article><article class="card reputation-card"><h2>Reputation</h2><div class="goal-number"><strong>${reputationPoints(s,id)}</strong><span>points</span></div><a href="#/leaderboard">School leaderboard →</a></article></section><section class="game-progress-layout"><article class="card"><h2>Personal badges</h2>${questCards(s,id)}</article>${teamCard(s,id)}</section><article class="card game-section"><h2>Private point history</h2>${ledger.length?`<div class="table-wrap"><table class="data-table"><thead><tr><th>Change</th><th>Reason</th><th>Shift</th><th>Recorded</th></tr></thead><tbody>${ledger.map(r=>{const reg=s.signups.find(v=>v.id===r.signupId),e=s.events.find(v=>v.id===reg?.eventId);return `<tr><td><strong>${Number(r.points??r.delta)>0?'+':''}${r.points??r.delta}</strong></td><td>${x(({completion:"Verified completion",readiness:"Advance readiness",tasks:"Confirmed contribution",absence:"Reviewed absence"})[r.reason]||r.reason)}${r.reversalOf?' · adjustment':''}</td><td>${x(e?.title||'Service record')}</td><td>${x((r.createdAt||r.at||r.time||'').replace('T',' '))}</td></tr>`;}).join('')}</tbody></table></div>`:'<p class="game-empty">Your first points appear after an organizer confirms a verified shift.</p>'}</article>${absencePanel(s,id)}${rulesPanel()}`;
+  return `${head('Progress')}<section class="game-metrics"><article class="card hours-card"><h2>Verified service</h2><div class="goal-number"><strong>${hours.toFixed(2)}</strong><span>/ ${u.requirementGoal} hours</span></div>${bar(hours,u.requirementGoal,'Verified hours goal')}<a href="#/hours">Time cards →</a></article><article class="card reputation-card"><h2>Reputation</h2><div class="goal-number"><strong>${reputationPoints(s,id)}</strong><span>points</span></div><a href="#/leaderboard">School leaderboard →</a></article></section><section class="game-progress-layout"><article class="card"><h2>Personal badges</h2>${questCards(s,id)}</article>${teamCard(s,id)}</section><article class="card game-section progress-record"><h2>Private point history</h2>${ledger.length?`<div class="table-wrap"><table class="data-table"><thead><tr><th>Change</th><th>Reason</th><th>Shift</th><th>Recorded</th></tr></thead><tbody>${ledger.map(r=>{const reg=s.signups.find(v=>v.id===r.signupId),e=s.events.find(v=>v.id===reg?.eventId);return `<tr><td><strong>${Number(r.points??r.delta)>0?'+':''}${r.points??r.delta}</strong></td><td>${x(({completion:"Verified completion",readiness:"Advance readiness",tasks:"Confirmed contribution",absence:"Reviewed absence"})[r.reason]||r.reason)}${r.reversalOf?' · adjustment':''}</td><td>${x(e?.title||'Service record')}</td><td>${x((r.createdAt||r.at||r.time||'').replace('T',' '))}</td></tr>`;}).join('')}</tbody></table></div>`:'<p class="game-empty">Your first points appear after an organizer confirms a verified shift.</p>'}</article>${absencePanel(s,id)}${rulesPanel()}`;
 }
 export function leaderboardView(s,id) {
   const u=student(s,id),rows=leaderboard(s,id);
@@ -43,5 +79,5 @@ export function assessmentPanel(s,eventId) {
 }
 export function absencePanel(s,id) {
   const actor=s.users.find(u=>u.id===s.activeUser[s.role]),items=(s.absences||[]).filter(a=>s.role==='student'?a.studentId===id:s.role==='admin'||canManage(s,s.events.find(e=>e.id===a.eventId)));
-  return `<article class="card game-section"><h2>${s.role==='student'?'Your absences':'Absence reviews'}</h2>${items.length?'<p>Only an admin-confirmed unexcused absence costs 5 points.</p>':''}${items.length?items.map(a=>{const r=s.signups.find(r=>r.id===a.signupId),e=s.events.find(e=>e.id===(a.eventId||r?.eventId)),u=student(s,a.studentId);return `<details class="assessment"><summary>${x(s.role==='student'?e?.title:u?.name+' · '+e?.title)} <span class="tag">${x(a.status||a.outcome||'pending')}</span></summary>${a.explanation?`<p><strong>Explanation:</strong> ${x(a.explanation)}</p>`:''}${a.reason?`<p><strong>Review:</strong> ${x(a.reason)}</p>`:''}${s.role==='student'?`<form data-form="absence-appeal"><input type="hidden" name="absenceId" value="${a.id}"><div class="field"><label for="appeal-${a.id}">Explain the absence or request a correction</label><textarea id="appeal-${a.id}" name="explanation" required minlength="3" maxlength="500">${x(a.explanation||'')}</textarea><small>Leave out medical details.</small></div><button class="button button-primary" type="submit">Send explanation</button></form>`:actor?.role==='admin'?`<form data-form="resolve-absence"><input type="hidden" name="absenceId" value="${a.id}"><div class="field"><label for="outcome-${a.id}">Review outcome</label><select id="outcome-${a.id}" name="outcome"><option value="excused">Excused · no penalty</option><option value="unexcused">Unexcused · −5 points</option></select></div><div class="field"><label for="reason-${a.id}">Review reason</label><textarea id="reason-${a.id}" name="reason" required minlength="3" maxlength="500"></textarea></div><button class="button button-primary" type="submit">Review decision</button></form>`:'<p>An admin reviews this case.</p>'}</details>`;}).join(''):'<p class="game-empty">No absences.</p>'}</article>`;
+  return `<article class="card game-section progress-record"><h2>${s.role==='student'?'Your absences':'Absence reviews'}</h2>${items.length?'<p>Only an admin-confirmed unexcused absence costs 5 points.</p>':''}${items.length?items.map(a=>{const r=s.signups.find(r=>r.id===a.signupId),e=s.events.find(e=>e.id===(a.eventId||r?.eventId)),u=student(s,a.studentId);return `<details class="assessment"><summary>${x(s.role==='student'?e?.title:u?.name+' · '+e?.title)} <span class="tag">${x(a.status||a.outcome||'pending')}</span></summary>${a.explanation?`<p><strong>Explanation:</strong> ${x(a.explanation)}</p>`:''}${a.reason?`<p><strong>Review:</strong> ${x(a.reason)}</p>`:''}${s.role==='student'?`<form data-form="absence-appeal"><input type="hidden" name="absenceId" value="${a.id}"><div class="field"><label for="appeal-${a.id}">Explain the absence or request a correction</label><textarea id="appeal-${a.id}" name="explanation" required minlength="3" maxlength="500">${x(a.explanation||'')}</textarea><small>Leave out medical details.</small></div><button class="button button-primary" type="submit">Send explanation</button></form>`:actor?.role==='admin'?`<form data-form="resolve-absence"><input type="hidden" name="absenceId" value="${a.id}"><div class="field"><label for="outcome-${a.id}">Review outcome</label><select id="outcome-${a.id}" name="outcome"><option value="excused">Excused · no penalty</option><option value="unexcused">Unexcused · −5 points</option></select></div><div class="field"><label for="reason-${a.id}">Review reason</label><textarea id="reason-${a.id}" name="reason" required minlength="3" maxlength="500"></textarea></div><button class="button button-primary" type="submit">Review decision</button></form>`:'<p>An admin reviews this case.</p>'}</details>`;}).join(''):'<p class="game-empty">No absences.</p>'}</article>`;
 }

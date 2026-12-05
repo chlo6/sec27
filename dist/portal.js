@@ -5,7 +5,7 @@ import { STORAGE_KEY, INITIAL_CLOCK, seedState, loadState, persistState } from "
 import { act, eligibility, canManage, canReviewHour, recommendations, verifiedHours, reportData, studentCSV, hoursCSV, reportCSV, calendarFile } from "./domain.js";
 import { publishedStoriesByEvent, storiesView, commonNav } from "./community.js?v=14";
 import { evaluateGame, reputationPoints } from "./game.js";
-import { progressView, leaderboardView, progressSnapshot, studentShiftTools, codePanel, assessmentPanel, absencePanel, rulesPanel } from "./game-ui.js?v=12";
+import { progressView, leaderboardView, progressSnapshot, studentShiftTools, codePanel, assessmentPanel, absencePanel, rulesPanel } from "./game-ui.js?v=13";
 import { installAssistant } from "./assistant.js?v=3";
 import { opportunityCalendarView } from "./opportunity-calendar.js?v=2";
 import { PUBLIC_CALENDAR_URL } from "./opportunity-feed.js";
@@ -805,12 +805,39 @@ function openGoogleCalendar(){const next=state.signups.filter(s=>s.studentId===s
 
 document.addEventListener("click",event=>{
   if(event.target.closest(".skip-link")){event.preventDefault();document.querySelector("#workspace")?.focus();return;}
+  const previewedBadge = event.target.closest("[data-personal-badge][data-preview] > summary");
+  if (previewedBadge) {
+    event.preventDefault();
+    delete previewedBadge.parentElement.dataset.preview;
+    return;
+  }
   if(!applySession())return;
   const story=event.target.closest("[data-story-status]");if(story)runDomainAction({type:"story-status",storyId:story.dataset.storyStatus,status:story.dataset.status});
 
 });
+document.addEventListener("pointerover", event => {
+  if (event.pointerType !== "mouse") return;
+  const badge = event.target.closest("[data-personal-badge]");
+  if (!badge || badge.open || badge.contains(event.relatedTarget)) return;
+  badge.dataset.preview = "";
+  badge.open = true;
+});
+document.addEventListener("pointerout", event => {
+  if (event.pointerType !== "mouse") return;
+  const badge = event.target.closest("[data-personal-badge][data-preview]");
+  if (!badge || badge.contains(event.relatedTarget)) return;
+  delete badge.dataset.preview;
+  badge.open = false;
+});
 document.addEventListener("keydown",event=>{
   if(event.key!=="Escape" || document.querySelector("dialog[open]"))return;
+  const badge = document.activeElement?.closest("[data-personal-badge][open]") ||
+    document.querySelector("[data-personal-badge][data-preview]");
+  if (badge) {
+    delete badge.dataset.preview;
+    badge.open = false;
+    return;
+  }
   const opened=document.querySelector(".portal-menu[open], .alerts-menu[open]");
   if(opened){opened.open=false;opened.querySelector("summary")?.focus();}
 });

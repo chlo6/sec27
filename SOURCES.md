@@ -61,3 +61,7 @@ All new quest icons, badges, game layouts and fictional examples are original HT
 ## Event illustrations
 
 The ten illustrations in `dist/images/events/` were drawn for CivicShift as original SVG artwork. They contain no third-party images and need no attribution.
+
+## Personal badges
+
+- The achievement collections informed the use of distinct symbols and visible earned states. CivicShift uses original line icons and its own badge descriptions. [Stardew Valley achievements](https://steamcommunity.com/achievements/413150) · [PlayStation trophy icons](https://blog.playstation.com/2020/10/07/upcoming-trophy-levelling-changes-detailed/) · [Xbox achievement progress](https://news.xbox.com/en-us/2026/09/29/xbox-insiders-october-2026-console-features-4/)

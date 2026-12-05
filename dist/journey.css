@@ -241,7 +241,6 @@ body.dark .journey-page {
   pointer-events: none;
 }
 .service-links a:is([aria-current="page"], :focus-visible) { color: var(--blue); }
-.service-links a:is([aria-current="page"], :focus-visible)::after { transform: scaleX(1); }
 .service-links a:hover { text-decoration: none; }
 @media (hover: hover) {
   .service-links a:hover { color: var(--blue); }

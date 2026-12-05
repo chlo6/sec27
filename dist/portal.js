@@ -11,7 +11,7 @@ import { opportunityCalendarView } from "./opportunity-calendar.js?v=3";
 import { PUBLIC_CALENDAR_URL } from "./opportunity-feed.js";
 import { TEST_ACCOUNTS, DEMO_PASSWORD, authenticate, loadSession, startSession, endSession } from "./local-session.js?v=1";
 import { installPhotoGaze } from "./photo-gaze.js?v=2";
-import { boardPage, boardRoute, officeScene } from "./opportunity-office.js?v=1";
+import { boardPage, boardRoute, officeScene } from "./opportunity-office.js?v=2";
 import { installOpportunitySwipes } from "./opportunity-swipe.js?v=1";
 import { eventArtName, eventCarousel, installEventCarousel } from "./event-carousel.js?v=2";
 
@@ -138,42 +138,32 @@ function dateBox(date) { return `<span class="date-box"><strong>${dayNumber(date
 function tagsMarkup(tags = []) { return `<div class="tag-row">${tags.map((tag) => `<span class="tag ${tag.includes("Ending") ? "tag-coral" : ""}">${esc(tag)}</span>`).join("")}</div>`; }
 
 const opportunityPhotoSubjects = {
-  garden: "Volunteers planting seedlings in a raised garden bed",
-  math: "A tutor and student working with a ruler on graph paper",
-  pantry: "Two volunteers packing boxes of groceries",
-  tech: "A volunteer showing an older adult how to use a phone",
-  shelter: "A volunteer tying a fabric toy beside a rescue dog",
-  wellness: "A volunteer reviewing a printed resource beside a laptop",
-  creek: "Volunteers collecting litter along a creek bank",
-  books: "A reading buddy and child sharing a picture book",
-  market: "A volunteer handing a bag of produce to a neighbor",
-  repair: "A volunteer and visitor looking at a laptop together",
-  community: "Clipboards, pens, and lanyards at a volunteer check-in station",
+  garden: "Gardeners tending plants in a community vegetable bed",
+  math: "A tutor pointing to a student’s math worksheet",
+  pantry: "A gloved food bank volunteer packing a box",
+  tech: "An older adult using a laptop from an armchair by a window",
+  shelter: "A volunteer holding a small dog at an animal shelter’s intake desk",
+  wellness: "A health educator discussing nutrition beside a table of food samples",
+  creek: "Young volunteers collecting litter at the Clear Creek Greenway",
+  books: "A librarian reading a picture book to a group of children",
+  market: "Volunteers handing out apples at a produce distribution table",
+  repair: "Repair café volunteers and visitors working on electronics at a shared table",
+  community: "A student speaking with volunteers at an outdoor community fair",
 };
 
 function opportunityPhoto(event) {
-  return `assets/opportunities/${eventArtName(event, "community")}.webp`;
+  return `assets/opportunities/originals/${eventArtName(event, "community")}.webp`;
 }
 function opportunityPhotoAlt(event) {
   return opportunityPhotoSubjects[eventArtName(event, "community")] || "Community volunteering";
 }
 
 function eventCard(event) {
-  const saved = savedOpportunities().includes(event.id);
-  const spots = futureOpenSpots(event);
   return `<article class="office-note">
-    <a class="office-note-open" data-gaze href="#/event/${encodeURIComponent(event.id)}" aria-label="Open brief for ${esc(event.title)}">
-      <span class="office-note-print"><img src="${opportunityPhoto(event)}" alt="${esc(opportunityPhotoAlt(event))}" width="720" height="480" decoding="async" draggable="false"></span>
-      <div class="office-note-copy">
-        <h2>${esc(event.title)}</h2>
-        <time datetime="${esc(event.date)}" title="${esc(formatDate(event.date))}">${formatShortDate(event.date)}</time>
-        <span class="office-note-spots">${spots ? `${spots} ${spots === 1 ? "opening" : "openings"}` : "Waitlist"}</span>
-      </div>
+    <a class="office-note-open" href="#/event/${encodeURIComponent(event.id)}" aria-label="Open brief for ${esc(event.title)}">
+      <img class="office-note-print" src="${opportunityPhoto(event)}" alt="${esc(opportunityPhotoAlt(event))}" width="800" height="540" decoding="async" draggable="false">
+      <h2>${esc(event.title)}</h2>
     </a>
-    <button class="office-note-save" type="button" data-action="save-event" data-event="${esc(event.id)}"
-      aria-label="${saved ? "Unsave" : "Save"} ${esc(event.title)}" aria-pressed="${saved}">
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21"><path d="M6.5 4.5h11v15l-5.5-3.8-5.5 3.8z"/></svg>
-    </button>
   </article>`;
 }
 
@@ -278,15 +268,15 @@ function barChart(values, labels) {
 
 function photoNavigation(view) {
   const destinations = [
-    ["grid", "Bulletin board", boardRoute(ui.boardPage || 1), "community", "Return to the opportunity bulletin board"],
-    ["calendar", "Calendar", "#/explore/calendar", "calendar", "Open the opportunity calendar"],
-    ["map", "Map", "#/explore/map", "map", "Open the opportunity map"],
+    ["grid", "Bulletin board", boardRoute(ui.boardPage || 1), "community", 800, 540, "Return to the opportunity bulletin board"],
+    ["calendar", "Calendar", "#/explore/calendar", "calendar", 778, 640, "Open the opportunity calendar"],
+    ["map", "Map", "#/explore/map", "map", 840, 426, "Open the opportunity map"],
   ];
   return `<nav class="photo-navigation" aria-label="Explore by image">
-    ${destinations.filter(([key]) => key !== view).map(([, label, href, photo, action]) => `<figure>
+    ${destinations.filter(([key]) => key !== view).map(([key, label, href, photo, width, height, action]) => `<figure>
       <a href="${href}" data-gaze aria-label="${action}">
-        <img src="assets/opportunities/${photo}.webp" alt="" width="260" height="150" draggable="false">
-      </a><figcaption>${label}</figcaption></figure>`).join("")}
+        <img src="assets/opportunities/originals/${photo}.webp" alt="" width="${width}" height="${height}" draggable="false">
+      </a>${key === "grid" ? `<figcaption>${label}</figcaption>` : ""}</figure>`).join("")}
   </nav>`;
 }
 
@@ -331,7 +321,7 @@ function exploreView() {
   ui.lastExplore = location.hash || "#/explore";
   const savedToggle = `<button class="button button-light" type="button" data-action="filter-saved-opportunities" aria-pressed="${ui.savedOnly}">Saved only</button>`;
   const heading = {grid: "Opportunities", calendar: "Opportunity calendar", map: "Opportunity map"}[view];
-  const description = {grid: "Select a note for the volunteer brief.", calendar: "Choose a shift to see the volunteer brief.", map: "Explore shifts by location, including online opportunities."}[view];
+  const description = {grid: "Choose a photo for shift details, or explore the desk.", calendar: "Choose a shift to see the volunteer brief.", map: "Explore shifts by location, including online opportunities."}[view];
   return `<div class="opportunity-workspace" data-opportunity-view="${view}">
     <header class="opportunity-workspace-head"><div><h1>${heading}</h1><p>${description}</p></div>${board ? "" : photoNavigation(view)}</header>
     <section class="opportunity-controls" aria-label="Search and filter opportunities">
@@ -411,7 +401,7 @@ function eventDetailView(eventId) {
   return `<div class="opportunity-brief"><button class="brief-back" type="button" data-action="back-to-opportunities"><span aria-hidden="true">←</span> Back to browsing</button>
     ${pageHead(esc(event.title), `${esc(event.organization)} · ${event.verifiedOrganizer?"Verified nonprofit":"Verification pending"} · Fictional`, `<button class="button button-light" data-action="save-event" data-event="${event.id}" aria-pressed="${saved}">${saved?"♥ Saved":"♡ Save"}</button>${canManage?`<a class="button button-primary" href="#/events/edit/${event.id}">Edit event</a>`:""}`)}
     <div class="detail-layout"><div class="grid">
-      <article class="card detail-hero photo-brief-lede"><img class="brief-photo" src="${opportunityPhoto(event)}" alt="${esc(opportunityPhotoAlt(event))}" width="640" height="400"><div><h2>Volunteer brief</h2><p class="detail-lede">${esc(event.description)}</p></div><div class="info-strip">
+      <article class="card detail-hero photo-brief-lede"><img class="brief-photo" src="${opportunityPhoto(event)}" alt="${esc(opportunityPhotoAlt(event))}" width="800" height="540"><div><h2>Volunteer brief</h2><p class="detail-lede">${esc(event.description)}</p></div><div class="info-strip">
         <div class="info-item"><span>Date</span><strong>${formatDate(event.date)}</strong></div>
         <div class="info-item"><span>Location</span><strong>${esc(event.location)} · ${esc(event.locationType)}</strong></div>
         <div class="info-item"><span>Eligibility</span><strong>Grade ${event.minGrade}+${event.requiredSkills.length?` · ${esc(event.requiredSkills.join(", "))}`:""}</strong></div></div></article>

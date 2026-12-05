@@ -10,9 +10,8 @@ The competition document informed the project's focus on accessibility, responsi
 
 - CivicShift logo mark: original inline SVG created for this project.
 - Dashboard, calendar, icons, and paper surfaces use original HTML, CSS, and SVG created for this project.
-- The opportunity office uses original AI-generated photographs of volunteer activities and two responsive views of a contemporary skyline office. Clickable volunteer notes use the event records. The desk calendar and map open their respective views. The neighborhood map uses an original schematic street plan. These assets are bundled in `dist/assets/opportunities/`.
+- The opportunity office uses documentary photographs of volunteer activities, a San Francisco skyline photograph, photographed cork and plywood, and cutouts of a real desk calendar and folded map. The photographs illustrate fictional listings. Original CSS assembles the scene, and the neighborhood map uses an original schematic street plan. Photographer names, source links, edits, and licenses accompany the [published photo credits](https://chlo6.github.io/sec27/photo-credits.html). The [credits page source](dist/photo-credits.html) and images are bundled with the site.
 - Minimal quest-board paper surfaces, folded corners, and cause stamps: original CSS and inline SVG created for this project. Personal quest marks use original styling and standard text symbols.
-- No stock photography, external icon library, website template, or third-party visual asset is used in the current website or demonstration portal.
 
 ## Typography
 
@@ -33,7 +32,7 @@ All names, organizations, schools, opportunities, dates, contact details, capaci
 - The team's Muse-inspired concept informed a visible assistant with suggested actions, explanations, and explicit confirmation. This prototype does not import Meta software, claim feature parity, or use a live model. Recommendations and tool actions are deterministic JavaScript.
 - Codex assisted with prototype implementation, tests, documentation, and original CSS artwork. Team review and authorship/assistance disclosures remain the team's responsibility.
 
-The current community board uses original inline SVG cause stamps and CSS paper details; earlier abstract CSS story artwork remains in the source. No remote image service, stock photo, or external script is required. Google Fonts serves Manrope; system fonts provide the fallback if it is unavailable. Original legacy occupancy counts are labeled fictional in the demo and preserved during migration.
+The community stories use original inline SVG cause stamps and CSS paper details. The opportunity photographs are served from the same site. Google Fonts serves Manrope with a system-font fallback. Original legacy occupancy counts are labeled fictional in the demo and preserved during migration.
 
 ## Gamified service release
 
@@ -56,8 +55,7 @@ All new quest icons, badges, game layouts and fictional examples are original HT
 
 ## Opportunity browsing
 
-- Each opportunity has a large selectable photo and a separate 44px save button. [Fitts’s Law](https://lawsofux.com/fittss-law/)
-- Search and filters share one row. Each photo has a caption with the event title and shift details. [Law of Common Region](https://lawsofux.com/law-of-common-region/)
+- Each photo and its title form one selectable note. The brief contains shift details and the save button. [Fitts’s Law](https://lawsofux.com/fittss-law/) · [Law of Common Region](https://lawsofux.com/law-of-common-region/)
 
 ## Event illustrations
 

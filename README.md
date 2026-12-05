@@ -70,7 +70,9 @@ Organizers see attendance or a review task for their own events. Admins see the 
 
 ## Opportunities and personal quests
 
-In **Opportunities**, the office bulletin board shows four photo notes at a time. Select a note to open the volunteer brief, or use **Next** and **Previous** below the desk to browse the other notes. The calendar and folded map on the desk open the schedule and location guide. The office shifts gently with the pointer on desktop. Touch and reduced-motion settings keep the scene still. Search, filters, and saved opportunities carry across all three views. Published community stories appear on related event pages and are included in keyword search. Use **Saved only** to find bookmarked opportunities. Previously saved quests carry over as bookmarks for their linked events.
+In **Opportunities**, six photo notes fit on the office bulletin board. Select a photo or its title to open the volunteer brief with dates, eligibility, and a bookmark control. Use **Next** and **Previous** below the desk to turn the page. Select the spiral calendar to see shifts by date or the folded map to browse by location. On desktop the view follows the pointer and the board moves closer on hover or keyboard focus. Touch and reduced-motion settings keep the view steady. The [photo credits](https://chlo6.github.io/sec27/photo-credits.html) identify the photographers and licenses.
+
+Search, filters, and saved opportunities carry across all three views. Published community stories appear on related event pages and are included in keyword search. Use **Saved only** to find bookmarked opportunities. Previously saved quests carry over as bookmarks for their linked events.
 
 Open **Menu → Progress** for personal quest badges, reputation, and the school service goal. Use **Menu → My calendar** to see your own schedule.
 

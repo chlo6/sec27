@@ -1,10 +1,12 @@
+import { studentJourney } from "./student-journey.js?v=1";
+import { staffJourney } from "./staff-journey.js?v=1";
 import { CATEGORIES, DEMO_TODAY, ROLE_LABELS } from "./data.js";
 import { STORAGE_KEY, INITIAL_CLOCK, seedState, loadState, persistState } from "./state.js?v=9";
 import { act, eligibility, canManage, canReviewHour, recommendations, verifiedHours, reportData, studentCSV, hoursCSV, reportCSV, calendarFile } from "./domain.js";
-import { publishedStoriesByEvent, storiesView, commonNav } from "./community.js?v=13";
+import { publishedStoriesByEvent, storiesView, commonNav } from "./community.js?v=14";
 import { evaluateGame, reputationPoints } from "./game.js";
 import { progressView, leaderboardView, progressSnapshot, studentShiftTools, codePanel, assessmentPanel, absencePanel, rulesPanel } from "./game-ui.js?v=12";
-import { installAssistant } from "./assistant.js?v=2";
+import { installAssistant } from "./assistant.js?v=3";
 import { opportunityCalendarView } from "./opportunity-calendar.js?v=2";
 import { PUBLIC_CALENDAR_URL } from "./opportunity-feed.js";
 import { TEST_ACCOUNTS, DEMO_PASSWORD, authenticate, loadSession, startSession, endSession } from "./local-session.js?v=1";
@@ -94,7 +96,7 @@ function routeInfo() {
 
 function navMarkup(route) {
   let lastSection = "";
-  return NAV[state.role].map(([section, key, icon, label]) => {
+  return NAV[state.role].filter(([, key]) => key !== "dashboard").map(([section, key, icon, label]) => {
     const heading = section !== lastSection ? `<span class="nav-section-label">${section}</span>` : "";
     lastSection = section;
     const badge = key === "notifications" && unreadCount() ? `<span class="nav-badge">${unreadCount()}</span>` : "";
@@ -102,13 +104,22 @@ function navMarkup(route) {
   }).join("");
 }
 
-function notificationPreview() {
-  const items=state.notifications.filter(item=>item.role===state.role&&(!item.userId||item.userId===currentUser().id)).slice(0,3);
-  return `<div class="notification-preview"><div class="card-head"><strong>Notifications</strong><a href="#/notifications">View all →</a></div>${items.length?items.map(item=>`<a class="notification-preview-item ${item.read?'':'unread'}" href="${esc(item.link||'#/notifications')}"><strong>${esc(item.title)}</strong><small>${esc(item.body)}</small><time>${esc(item.time)}</time></a>`).join(''):'<p>No notifications yet.</p>'}</div>`;
-}
 function shell(content, route) {
-  const user=currentUser();
-  return `${commonNav(state.role,route)}<div class="app-shell notebook-shell"><div class="app-main"><header class="topbar"><div class="topbar-left"><details class="portal-menu"><summary>Menu <span aria-hidden="true">＋</span></summary><nav aria-label="Portal navigation">${navMarkup(route)}<a href="#/about">About CivicShift</a></nav></details></div><div class="topbar-actions"><div class="account-identity"><strong>${esc(user.name)}</strong><span>${esc(ROLE_LABELS[user.role])}</span></div><details class="alerts-menu"><summary aria-label="Notifications${unreadCount()?`, ${unreadCount()} unread`:''}">Alerts <span>${unreadCount()}</span></summary>${notificationPreview()}</details><button class="theme-switch" type="button" data-action="toggle-dark" aria-label="Switch to ${state.settings.dark?'light':'dark'} mode" title="Switch to ${state.settings.dark?'light':'dark'} mode">${state.settings.dark?'☀':'☾'}</button><button class="sign-out" type="button" data-action="sign-out">Sign out</button></div></header><main class="workspace" id="workspace" tabindex="-1" ${route==='explore'?'data-opportunity-swipe':''}>${content}</main></div></div>`;
+  const user = currentUser();
+  const menu = `<details class="portal-menu service-menu">
+    <summary>Menu <span aria-hidden="true">⌄</span></summary>
+    <div class="service-menu-panel">
+      <div class="account-identity"><strong>${esc(user.name)}</strong><span>${esc(ROLE_LABELS[user.role])}</span></div>
+      <nav aria-label="Portal navigation">${navMarkup(route)}<a href="#/about">About CivicShift</a></nav>
+      <div class="service-menu-tools">
+        <button type="button" data-assistant-open>Demo assistant</button>
+        <button type="button" data-action="toggle-dark">${state.settings.dark ? "Light" : "Dark"} mode</button>
+        <button type="button" data-action="sign-out">Sign out</button>
+      </div>
+    </div></details>`;
+  return `${commonNav(user.role, route, menu)}<div class="app-shell notebook-shell"><div class="app-main">
+    <main class="workspace" id="workspace" tabindex="-1" ${route === "explore" ? "data-opportunity-swipe" : ""}>${content}</main>
+  </div></div>`;
 }
 
 function pageHead(title, copy = "", actions = "") {
@@ -143,13 +154,37 @@ function recommendedEvents(student, limit = 3) {
 }
 
 function dashboardView() {
-  if (state.role === "organizer") return organizerDashboard();
-  if (state.role === "admin") return adminDashboard();
-  if (state.role === "counselor") return counselorDashboard();
-  return studentDashboard();
+  const user = currentUser();
+  const step = user.role === "student" ? studentJourney(state, user) : staffJourney(state, user);
+  const overview = {
+    student: ["My schedule and progress", studentOverview],
+    organizer: ["Organization overview", organizerOverview],
+    admin: ["Platform overview", adminOverview],
+    counselor: ["School overview", counselorOverview]
+  }[user.role];
+  const name = user.name.startsWith("Dr. ") ? user.name : user.name.split(" ")[0];
+  const stages = step.stages.map((label, i) => {
+    const current = i === step.stage;
+    return `<li data-state="${current ? "current" : user.role === "student" && i < step.stage ? "done" : "later"}" ${current ? 'aria-current="step"' : ""}>
+      <span class="journey-node" aria-hidden="true"></span><span class="journey-label">${esc(label)}</span></li>`;
+  }).join("");
+  return `<div class="journey-page">
+    <header class="journey-greeting"><h1>Welcome, ${esc(name)}.</h1></header>
+    <section class="journey-sheet" aria-labelledby="next-step-title">
+      <div class="journey-copy">
+        <p class="journey-context">${esc(step.context)}</p>
+        <h2 id="next-step-title">${esc(step.title)}</h2>
+        <p class="journey-description">${esc(step.description)}</p>
+        <p class="journey-detail">${esc(step.detail)}</p>
+        <a class="button button-primary journey-action" href="${esc(step.href)}">${esc(step.action)} <span aria-hidden="true">→</span></a>
+      </div>
+      <aside class="journey-path" aria-label="Your workflow"><ol class="journey-stages">${stages}</ol></aside>
+    </section>
+    <details class="journey-secondary"><summary>${overview[0]}</summary><div class="journey-secondary-content">${overview[1]()}</div></details>
+  </div>`;
 }
 
-function studentDashboard() {
+function studentOverview() {
   const student = currentUser();
   const upcoming = state.signups.filter((signup) => signup.studentId === student.id && ["approved","pending","waitlist","offered"].includes(signup.status))
     .map((signup) => ({ ...signup, event: getEvent(signup.eventId) }))
@@ -157,7 +192,7 @@ function studentDashboard() {
     .sort((a,b) => a.event.date.localeCompare(b.event.date));
   const verified = verifiedHoursFor(student.id);
   const progress = Math.min(verified / student.requirementGoal * 100, 100);
-  return `${pageHead("Student dashboard", "", `<a class="button button-primary" href="#/explore">Find a shift</a><a class="button button-light" href="#/hours">Log hours</a>`)}
+  return `<div class="page-actions"><a class="button button-light" href="#/hours">Log hours</a></div>
     <section class="grid grid-4" aria-label="Service summary">
       <article class="card metric-card"><span class="metric-label">Verified hours</span><strong class="metric-value">${Number(verified.toFixed(2))} <small>/ ${student.requirementGoal}</small></strong>
         <div class="progress" role="progressbar" aria-label="${esc(student.requirementName)}" aria-valuemin="0" aria-valuemax="${student.requirementGoal}" aria-valuenow="${Math.min(verified,student.requirementGoal)}"><span style="width:${progress}%"></span></div></article>
@@ -174,14 +209,13 @@ function studentDashboard() {
     <section class="game-progress-layout">${progressSnapshot(state,student.id)}</section>`;
 }
 
-function organizerDashboard() {
-  const user = currentUser();
+function organizerOverview() {
   const events = ownEvents().filter((event) => event.status === "active");
   const eventIds = new Set(events.map((event) => event.id));
   const pending = state.signups.filter((signup) => eventIds.has(signup.eventId) && signup.status === "pending");
   const pendingHours = state.hours.filter(entry => entry.status === "pending" && canReviewHour(state,entry)).length;
   const volunteers = new Set(state.signups.filter((signup) => eventIds.has(signup.eventId)).map((signup) => signup.studentId)).size;
-  return `${pageHead("Organizer dashboard", esc(user.nonprofitName), `<a class="button button-primary" href="#/events/new">Create event</a><a class="button button-light" href="#/communications">Send update</a>`)}
+  return `<div class="page-actions"><a class="button button-light" href="#/events/new">Create event</a><a class="button button-light" href="#/communications">Send update</a></div>
     <section class="grid grid-4">${metric("Active events", events.length, "","var(--blue-soft)")}${metric("Registered volunteers", volunteers, "","var(--mint-soft)")}${metric("Open spots", events.reduce((sum,event)=>sum+openSpots(event),0), "","var(--coral-soft)")}${metric("Time cards to review", pendingHours, "","var(--yellow-soft)")}</section>
     <section class="grid grid-3" style="margin-top:17px">
       <article class="card span-2"><div class="card-head"><div><h2>Shift capacity</h2></div><a class="button button-link" href="#/events">Manage events</a></div><div class="list">${events.map((event)=>{const filled=totalFilled(event),capacity=totalCapacity(event),percent=Math.round(filled/capacity*100);return `<div class="list-row">${dateBox(event.date)}<div class="list-copy"><strong>${esc(event.title)}</strong><span>${filled} / ${capacity} filled</span><div class="progress" style="margin-top:7px"><span style="width:${percent}%"></span></div></div><div class="list-side"><strong>${openSpots(event)} open</strong></div></div>`}).join("")}</div></article>
@@ -191,18 +225,18 @@ function organizerDashboard() {
     </section>`;
 }
 
-function adminDashboard() {
+function adminOverview() {
   const students = state.users.filter((user)=>user.role==="student");
-  return `${pageHead("Admin dashboard")}
+  return `
     <section class="grid grid-4">${metric("Students",students.length,"","var(--blue-soft)")}${metric("Verified organizations",state.users.filter((u)=>u.role==="organizer"&&u.verified).length,"","var(--mint-soft)")}${metric("Open concerns",state.concerns.filter((c)=>c.status==="open").length,"","var(--coral-soft)")}${metric("Verified hours",reportData(state).total.toFixed(2),"","var(--yellow-soft)")}</section>
     <section class="grid grid-3" style="margin-top:17px"><article class="card span-2"><div class="card-head"><div><h2>Verified hours by organization</h2></div><a class="button button-link" href="#/reports">View report</a></div>${barChart(state.users.filter(u=>u.role==="organizer").map(u=>state.hours.filter(h=>h.status==="verified"&&h.orgId===u.id).reduce((n,h)=>n+Number(h.hours),0)),state.users.filter(u=>u.role==="organizer").map(u=>u.nonprofitName))}</article><article class="card"><div class="card-head"><div><h2>Review queue</h2></div></div><div class="quick-actions"><a class="qa" href="#/approvals"><span aria-hidden="true">◎</span><strong>Applications (${state.organizationApplications.filter((item)=>item.status==="pending").length})</strong></a><a class="qa" href="#/safety"><span aria-hidden="true">!</span><strong>Review concerns</strong></a><a class="qa" href="#/people"><span aria-hidden="true">○</span><strong>Review access</strong></a></div></article><article class="card span-3"><div class="card-head"><div><h2>Recent activity</h2></div><a class="button button-link" href="#/activity">Audit history</a></div>${activityTable(state.activity.slice(0,4))}</article></section>`;
 }
 
-function counselorDashboard() {
+function counselorOverview() {
   const students = state.users.filter((user)=>user.role==="student" && user.school===currentUser().school);
   const total = students.reduce((sum,student)=>sum+verifiedHoursFor(student.id),0);
   const onTrack = students.filter((student)=>verifiedHoursFor(student.id)/student.requirementGoal>=.7).length;
-  return `${pageHead("Counselor dashboard", `${esc(currentUser().school)} · Read-only`, `<button class="button button-primary" data-action="export-students">Export verified hours</button>`)}
+  return `<div class="page-actions"><button class="button button-light" data-action="export-students">Export verified hours</button></div>
     <section class="grid grid-4">${metric("Students",students.length,"","var(--blue-soft)")}${metric("Verified hours",total.toFixed(2),"","var(--mint-soft)")}${metric("At least 70% of goal",onTrack,"","var(--yellow-soft)")}${metric("Below 70% of goal",students.length-onTrack,"","var(--coral-soft)")}</section>
     <section class="grid grid-3" style="margin-top:17px"><article class="card span-2"><div class="card-head"><div><h2>Student progress</h2></div><a class="button button-link" href="#/students">All students</a></div>${studentTable(students)}</article><article class="card"><div class="card-head"><div><h2>Verified hours by grade</h2></div></div>${barChart([9,10,11,12].map(g=>students.filter(u=>u.grade===g).reduce((n,u)=>n+verifiedHoursFor(u.id),0)),["Grade 9","Grade 10","Grade 11","Grade 12"])}</article></section>`;
 }
@@ -289,16 +323,50 @@ function eventDetailView(eventId) {
       <button class="button button-danger" type="button" data-action="report-concern" data-event="${event.id}" style="width:100%">Report a concern</button></aside></div>`;
 }
 
-function shiftMarkup(event,shift) {
+function shiftBriefView(eventId, shiftId) {
+  const event = getEvent(eventId);
+  const shift = getShift(event, shiftId);
+  if (!shift || event.status !== "active") {
+    return `${pageHead("This shift is unavailable")}<a class="button button-primary" href="#/dashboard">Back to dashboard</a>`;
+  }
+  const user = currentUser();
+  const registration = state.signups.find(item => item.studentId === user.id && item.eventId === eventId &&
+    item.shiftId === shiftId && !["withdrawn", "rejected", "canceled", "no-show"].includes(item.status));
+  const block = !registration && eligibility(state, event, shift, user);
+  const pendingIssue = registration?.status === "pending" ? eligibility(state, event, shift, user, registration.id) : "";
+  return `<section class="shift-brief">
+    <a class="journey-back" href="#/dashboard">← My dashboard</a>
+    <header><p class="journey-context">${esc(event.organization)} · Fictional shift</p>
+      <h1>${esc(event.title)}</h1><p>${esc(registration ? event.parking || event.description : event.description)}</p></header>
+    <article class="card">
+      <dl class="shift-brief-facts">
+        <div><dt>When</dt><dd>${formatDate(event.date)} · Pacific time</dd></div>
+        <div><dt>Where</dt><dd>${esc(event.address || event.location)}</dd></div>
+        <div><dt>Bring</dt><dd>${esc(event.whatToBring || "No supplies listed")}</dd></div>
+        <div><dt>Requirements</dt><dd>Grade ${esc(event.minGrade)}+${event.requiredSkills.length ? " · " + esc(event.requiredSkills.join(", ")) : ""}</dd></div>
+      </dl>
+      ${pendingIssue ? `<p>${esc(pendingIssue)} <a href="#/profile">Review your profile</a></p>` : ""}
+      ${block ? `<p>${esc(block)}</p><a href="#/profile">View profile</a>` : shiftMarkup(event, shift, true)}
+    </article>
+    <details class="journey-secondary"><summary>More about this shift</summary>
+      <div class="journey-secondary-content"><ul>${event.responsibilities.map(item => `<li>${esc(item)}</li>`).join("")}</ul>
+        <p>${esc(registration ? event.description : event.parking || "")}</p><a href="#/event/${esc(event.id)}">Full event details and Q&amp;A →</a></div></details>
+  </section>`;
+}
+
+function shiftMarkup(event,shift, focused = false) {
   const student=studentUser();
   const signup=state.signups.find(item=>item.eventId===event.id&&item.shiftId===shift.id&&item.studentId===student.id&&!['withdrawn','rejected','canceled','no-show'].includes(item.status));
   const spots=Math.max(shift.capacity-shift.filled,0);
   let action=`<span class="tag">${shift.filled}/${shift.capacity} filled</span>`;
   if(state.role==="student") {
-    if(signup) action=`${statusPill(signup.status)}${signup.status==="offered"?`<button class="button button-primary" data-action="accept-offer" data-signup="${signup.id}">Accept offer</button>`:""}${["approved","pending","waitlist","offered"].includes(signup.status)?`<button class="button button-danger button-small" data-action="withdraw" data-signup="${signup.id}">Withdraw</button>`:""}`;
-    else action=`<button class="button button-primary button-small" data-action="signup-shift" data-event="${event.id}" data-shift="${shift.id}" ${event.status!=="active"?"disabled":""}>${spots ? (event.approvalMode === "automatic" ? "Sign up" : "Request shift") : "Join waitlist"}</button>`;
+    if(signup) action=`${statusPill(signup.status)}${signup.status==="offered"?`<button class="button button-primary" data-action="accept-offer" data-signup="${signup.id}">Accept offer</button>`:""}${!focused && ["approved","pending","waitlist","offered"].includes(signup.status)?`<button class="button button-danger button-small" data-action="withdraw" data-signup="${signup.id}">Withdraw</button>`:""}`;
+    if (focused && signup?.status === "offered") {
+      action += `<button class="button button-light button-small" type="button" data-action="withdraw" data-signup="${esc(signup.id)}">Decline offer</button>`;
+    }
+    if (!signup) action=`<button class="button button-primary button-small" data-action="signup-shift" data-event="${event.id}" data-shift="${shift.id}" ${event.status!=="active"?"disabled":""}>${spots ? (event.approvalMode === "automatic" ? "Sign up" : "Request shift") : "Join waitlist"}</button>`;
   }
-  return `<div class="shift-card"><div><h3>${esc(shift.name)} · ${esc(shift.role)}</h3><p>${formatTime(shift.start)}–${formatTime(shift.end)} · ${durationHours(shift.start,shift.end)} hours · <strong>${spots} ${spots === 1 ? "opening" : "openings"}</strong></p></div><div class="shift-actions">${action}</div></div>${state.role==="student"?studentShiftTools(state,signup,event):""}`;
+  return `<div class="shift-card"><div><h3>${esc(shift.name)} · ${esc(shift.role)}</h3><p>${formatTime(shift.start)}–${formatTime(shift.end)} · ${durationHours(shift.start,shift.end)} hours${focused && signup ? "" : ` · <strong>${spots} ${spots === 1 ? "opening" : "openings"}</strong>`}</p></div><div class="shift-actions">${action}</div></div>${state.role==="student"?studentShiftTools(state,signup,event):""}`;
 }
 
 function calendarView() {
@@ -390,9 +458,10 @@ function organizationApprovalsView() {
   return `<article class="card" style="margin-bottom:17px"><div class="card-head"><h2>Organization applications</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Organization</th><th>Contact</th><th>Submitted</th><th>Status</th><th>Review</th></tr></thead><tbody>${state.organizationApplications.map((item)=>`<tr><td><strong>${esc(item.name)}</strong></td><td>${esc(item.contact)}</td><td>${formatShortDate(item.submitted)}</td><td>${statusPill(item.status)}</td><td><div class="table-actions">${item.status==="pending"?`<button class="button button-success button-small" data-action="approve-organization" data-application="${item.id}">Approve</button><button class="button button-danger button-small" data-action="reject-organization" data-application="${item.id}">Reject</button>`:"—"}</div></td></tr>`).join("")}</tbody></table></div></article>`;
 }
 
-function rosterView() {
+function rosterView(eventId) {
   const events=ownEvents().filter(e=>e.status==="active");
-  const event=events.find(e=>e.id===ui.rosterEvent)||events[0];
+  const event=eventId ? events.find(e=>e.id===eventId) : events.find(e=>e.id===ui.rosterEvent)||events[0];
+  if(eventId && !event) return pageHead("Roster unavailable", "", '<a class="button button-light" href="#/roster">View my rosters</a>');
   if(!event)return pageHead("Attendance","No active events.",'<a class="button button-primary" href="#/events/new">Create event</a>');
   const signups=state.signups.filter(r=>r.eventId===event.id&&["approved","attended"].includes(r.status));
   return `${pageHead("Attendance","",`<button class="button button-light" data-action="export-roster" data-event="${event.id}">Export roster</button>`)}
@@ -513,7 +582,7 @@ function render() {
   const allowed=new Set(NAV[state.role].map((item)=>item[1]).concat(["explore","event","about","account","login"]));
   const safeRoute=allowed.has(route)?route:"dashboard";
   let content="",title="Dashboard";
-  const views={ progress:()=>progressView(state,currentUser().id),leaderboard:()=>leaderboardView(state,currentUser().id),stories:()=>storiesView(state), dashboard:()=>dashboardView(), explore:()=>exploreView(), event:()=>eventDetailView(id), calendar:()=>calendarView(), hours:()=>hoursView(), portfolio:()=>portfolioView(), profile:()=>profileView(), events:()=>eventsView(id,subId), approvals:()=>approvalsView(), roster:()=>rosterView(), communications:()=>communicationsView(), notifications:()=>notificationsView(), reports:()=>reportsView(), people:()=>peopleView(), safety:()=>safetyView(), activity:()=>activityView(), students:()=>studentsView(), help:()=>helpView(), about:()=>aboutView() };
+  const views={ progress:()=>progressView(state,currentUser().id),leaderboard:()=>leaderboardView(state,currentUser().id),stories:()=>storiesView(state), dashboard:()=>dashboardView(), explore:()=>exploreView(), event:()=>subId && state.role === "student" ? shiftBriefView(id, subId) : eventDetailView(id), calendar:()=>calendarView(), hours:()=>hoursView(), portfolio:()=>portfolioView(), profile:()=>profileView(), events:()=>eventsView(id,subId), approvals:()=>approvalsView(), roster:()=>rosterView(id), communications:()=>communicationsView(), notifications:()=>notificationsView(), reports:()=>reportsView(), people:()=>peopleView(), safety:()=>safetyView(), activity:()=>activityView(), students:()=>studentsView(), help:()=>helpView(), about:()=>aboutView() };
   const names={progress:"Progress",leaderboard:"School leaderboard",stories:"Community stories",dashboard:"Dashboard",explore:"Opportunities",event:"Event details",calendar:"Calendar",hours:"Hours",portfolio:"Portfolio",profile:"Profile",events:"Events",approvals:"Approvals",roster:"Roster",communications:"Announcements",notifications:"Notifications",reports:"Reports",people:"People",safety:"Safety",activity:"Audit history",students:"Student hours",help:"Help",about:"About"};
   try { content=(views[safeRoute]||views.dashboard)(); title=safeRoute==="explore"&&id==="calendar"?"Opportunities calendar":names[safeRoute]||"Dashboard"; }
   catch(error) { console.error(error); content=`${pageHead("This page couldn’t load.")}<a class="button button-primary" href="#/dashboard">Return to dashboard</a>`; title="Error"; }
@@ -537,7 +606,17 @@ function runDomainAction(request) {
   state=loadState();
   if(!applySession()){render();return {ok:false,message:"Sign in to continue."};}
   const result=act(state,{...request,actorId});
-  saveState();render();showToast(result.message);if(!document.querySelector(".assistant-drawer[open]"))document.querySelector("#workspace")?.focus();return result;
+  saveState();
+  const route = routeInfo();
+  const inAssistant = Boolean(document.querySelector(".assistant-drawer[open]"));
+  if (result.ok && !inAssistant && route.route === "event" && route.subId &&
+      ["signup", "ready", "accept-offer", "submit-code"].includes(request.type)) {
+    location.hash = "#/dashboard";
+  }
+  render();
+  showToast(result.message);
+  if (!inAssistant) document.querySelector("#workspace")?.focus();
+  return result;
 }
 function confirmRegistration(action, request) {
   const signup = state.signups.find(item => item.id === request.signupId);
@@ -635,7 +714,7 @@ document.addEventListener("click",(event)=>{
 
 document.addEventListener("change",(event)=>{
   if(!applySession())return;
-  if(event.target.matches("[data-roster-event]")){ui.rosterEvent=event.target.value;render();}
+  if(event.target.matches("[data-roster-event]")){ui.rosterEvent=event.target.value;location.hash=`#/roster/${ui.rosterEvent}`;}
   if(event.target.matches("[data-student-grade]")){ui.studentGrade=event.target.value;render();}
 });
 
@@ -714,7 +793,7 @@ document.addEventListener("click",event=>{
 
 });
 document.addEventListener("keydown",event=>{
-  if(event.key!=="Escape")return;
+  if(event.key!=="Escape" || document.querySelector("dialog[open]"))return;
   const opened=document.querySelector(".portal-menu[open], .alerts-menu[open]");
   if(opened){opened.open=false;opened.querySelector("summary")?.focus();}
 });
@@ -726,5 +805,5 @@ installOpportunitySwipes({
   getView:()=>{if(!session||routeInfo().route!=="explore")return null;const id=routeInfo().id;return id==="calendar"||id==="map"?id:"cards";},
   navigate:view=>{location.hash=view==="cards"?"#/explore":`#/explore/${view}`;}
 });
-if(!location.hash)history.replaceState(null,"",session?(location.pathname.endsWith("portal.html")?"#/dashboard":"#/explore"):"#/login");
+if(!location.hash)history.replaceState(null,"",session?"#/dashboard":"#/login");
 saveState();render();

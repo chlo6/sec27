@@ -42,11 +42,11 @@ npm run preview
 
 Open **http://127.0.0.1:4173**. Requires Python 3; no installation or build step is needed. Alternatively run `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`.
 
-The site opens a sign-in form when this tab has no session. Signing in opens the account dashboard, or continues to an allowed deep link such as `portal.html#/event/evt-garden`. Serve over HTTP; ES modules do not work reliably with `file://`.
+The site opens a sign-in form when this tab has no session. Signing in opens one next step based on the account’s shifts or review queue, or continues to an allowed deep link such as `portal.html#/event/evt-garden`. Serve over HTTP; ES modules do not work reliably with `file://`.
 
 ## Test accounts and sign-in
 
-All accounts use the public test password **`password123`**. Use **Sign out** to change accounts.
+All accounts use the public test password **`password123`**. Use **Menu → Sign out** to change accounts.
 
 | Username | Role | Profile |
 | --- | --- | --- |
@@ -62,11 +62,17 @@ The sign-in form rejects incorrect credentials and opens the account's permitted
 
 In Opportunities, swipe left for **Cards → Calendar → Map**, or right to go back. Swipes stop at the first/last view. Vertical scrolling and pinch zoom remain available; the tabs also work with clicks and keyboard navigation.
 
+## After sign-in
+
+Each dashboard leads with one action and shows where it fits in the service process. For the student walkthrough, sign in as Maya, choose **Prepare for your shift**, read the meeting details, and confirm readiness. The dashboard then shows what to do on arrival. The schedule, hours, badges, and school goal are under **My schedule and progress**.
+
+Organizers see attendance or a review task for their own events. Admins see the next oversight task. Counselors see progress for their school. The overview below each task expands for the full dashboard.
+
 ## Opportunities and personal quests
 
 Browse shifts in **Opportunities** using Cards, Calendar, or Map. Published community stories appear on related event pages and are included in keyword search. Use **Saved only** to find bookmarked opportunities. Previously saved quests carry over as bookmarks for their linked events.
 
-Open **Progress** for personal quest badges, reputation, and the school service goal. Use **Menu → My calendar** to see your own schedule.
+Open **Menu → Progress** for personal quest badges, reputation, and the school service goal. Use **Menu → My calendar** to see your own schedule.
 
 ## What's included
 

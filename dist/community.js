@@ -1,8 +1,12 @@
 export const escapeHTML = (value = "") => String(value).replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[character]);
-export function commonNav(role, route) {
-  const links = [["explore", "Opportunities"], ["dashboard", "Dashboard"]];
-  if (role === "student") links.push(["progress", "Progress"]);
-  return `<nav class="community-nav" aria-label="Primary"><a class="community-brand" href="#/explore"><span class="brand-mark" aria-hidden="true">✳</span> CivicShift</a><div class="primary-links">${links.map(([id, label]) => `<a href="#/${id}" ${route === id ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</div><button class="button assistant-launch" type="button" data-assistant-open><span aria-hidden="true">✧</span> Demo assistant</button></nav>`;
+export function commonNav(role, route, menu = "") {
+  const links = [["dashboard", "Dashboard"], ["explore", "Opportunities"]];
+  return `<header class="service-header"><div class="service-header-inner">
+    <a class="community-brand" href="#/dashboard"><span class="brand-mark" aria-hidden="true">✳</span> CivicShift</a>
+    <nav class="service-links" aria-label="Primary">${links.map(([id, label]) =>
+      `<a href="#/${id}" ${route === id ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
+    ${menu}
+  </div></header>`;
 }
 
 export function publishedStoriesByEvent(stories) {

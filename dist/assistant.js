@@ -65,7 +65,11 @@ export function installAssistant({getState, runAction}) {
     if (persona!==next) {log.replaceChildren();proposal=null;persona=next;}
     drawer.showModal();input.focus();
   });
-  drawer.addEventListener("close",()=>{proposal=null;(opener?.isConnected ? opener : document.querySelector("[data-assistant-open]"))?.focus();});
+  drawer.addEventListener("close",()=>{
+    proposal=null;
+    const target=opener?.isConnected && opener.getClientRects().length ? opener : document.querySelector(".service-menu > summary");
+    target?.focus();
+  });
   drawer.addEventListener("keydown",event=>{
     if(event.key!=="Tab")return;
     const controls=[...drawer.querySelectorAll('a[href],button:not([disabled]),summary,input:not([disabled]),[tabindex="0"]')].filter(node=>node.getClientRects().length);

@@ -34,7 +34,7 @@ test('renders nothing when no events are upcoming', () => {
   assert.equal(eventCarousel(DEMO_EVENTS, '2027-01-01T00:00'), '');
 });
 
-test('every event, including community events, has its own illustration file', async () => {
+test('every event, including community events, has a credited photo file', async () => {
   const {access} = await import('node:fs/promises');
   for (const e of [...DEMO_EVENTS, ...['creek','books','market','repair'].map(n => ({id: `evt-${n}`}))]) await access(new URL(`../dist/${eventArt(e)}`, import.meta.url));
 });

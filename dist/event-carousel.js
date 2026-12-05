@@ -35,8 +35,9 @@ export function eventArtName(event, fallback = "garden") {
   return Object.hasOwn(CATEGORY_ART, event.category) ? CATEGORY_ART[event.category] : fallback;
 }
 
+/** Credited photographs shared with the Opportunities gallery (see photo-credits.html). */
 export function eventArt(event) {
-  return `images/events/${eventArtName(event)}.svg`;
+  return `assets/opportunities/originals/${eventArtName(event, "community")}.webp`;
 }
 
 /** Active events with at least one shift starting at or after the demo clock, soonest first. */
@@ -54,7 +55,7 @@ function card({ event, shifts }, duplicate) {
   const spots = shifts.reduce((n, s) => n + Math.max(s.capacity - s.filled, 0), 0);
   const hidden = duplicate ? ' aria-hidden="true" tabindex="-1"' : "";
   return `<a class="ec-card" href="#/event/${esc(event.id)}"${hidden}>
-    <img class="ec-art" src="${eventArt(event)}" alt="" width="400" height="250" loading="lazy" decoding="async">
+    <img class="ec-art" src="${eventArt(event)}" alt="" width="800" height="540" loading="lazy" decoding="async">
     <span class="ec-body"><span class="ec-tag">${esc(event.category)}</span>
     <strong class="ec-title">${esc(event.title)}</strong>
     <span class="ec-meta">${shortDate(event.date)} · ${time(shifts[0].start)}</span>
@@ -70,7 +71,7 @@ export function eventCarousel(events, clock, { allLink = true } = {}) {
   const paused = loop.pausedAt !== null;
   return `<section class="ec" aria-labelledby="ec-heading" data-opportunity-swipe-ignore>
     <div class="ec-head"><h2 id="ec-heading">Upcoming events</h2>
-      <div class="ec-head-actions"><button class="button button-light ec-toggle" type="button" data-carousel-toggle aria-pressed="${paused}">${paused ? "Play" : "Pause"}</button>${allLink ? '<a class="button button-link" href="#/explore">All opportunities →</a>' : ""}</div></div>
+      <div class="ec-head-actions"><a class="ec-credits" href="photo-credits.html">Photo credits</a><button class="button button-light ec-toggle" type="button" data-carousel-toggle aria-pressed="${paused}">${paused ? "Play" : "Pause"}</button>${allLink ? '<a class="button button-link" href="#/explore">All opportunities →</a>' : ""}</div></div>
     <div class="ec-viewport${paused ? " paused" : ""}">
       <div class="ec-track" style="animation-duration:${duration}s;animation-delay:${delay}s">${items.map((i) => card(i, false)).join("")}${items.map((i) => card(i, true)).join("")}</div>
     </div></section>`;

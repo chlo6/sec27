@@ -57,9 +57,6 @@ All new quest icons, badges, game layouts and fictional examples are original HT
 
 - Each gallery photograph and its title share one link to the volunteer brief. The brief contains shift details and the save button. [Fitts’s Law](https://lawsofux.com/fittss-law/) · [Law of Common Region](https://lawsofux.com/law-of-common-region/)
 
-## Event illustrations
-
-The ten illustrations in `dist/images/events/` were drawn for CivicShift as original SVG artwork. They contain no third-party images and need no attribution.
 
 ## Personal badges
 

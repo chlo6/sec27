@@ -13,7 +13,7 @@ body.dark .journey-page {
 .journey-greeting { margin-bottom: clamp(.9rem, 2vw, 1.6rem); }
 .journey-greeting h1 {
   margin: 0;
-  font: 500 clamp(1.18rem, 2vw, 1.55rem)/1.3 Georgia, serif;
+  font: 700 clamp(1.18rem, 2vw, 1.55rem)/1.3 Manrope, ui-sans-serif, sans-serif;
   letter-spacing: -.025em;
 }
 .journey-sheet {
@@ -59,8 +59,8 @@ body.dark .journey-page {
 .journey-copy h2 {
   margin: 0;
   max-width: 21ch;
-  font: 400 clamp(2rem, 4.1vw, 3.6rem)/1.06 Georgia, serif;
-  letter-spacing: -.04em;
+  font: 700 clamp(2rem, 4.1vw, 3.6rem)/1.06 Manrope, ui-sans-serif, sans-serif;
+  letter-spacing: -.03em;
   text-wrap: balance;
 }
 .journey-description {
@@ -523,8 +523,8 @@ body.dark .shift-brief { --journey-accent: #a6bbff; }
 .shift-brief > header { padding-block: .9rem 1.65rem; }
 .shift-brief h1 {
   margin: 0;
-  font: 400 clamp(2.15rem, 4.5vw, 3.6rem)/1.08 Georgia, serif;
-  letter-spacing: -.035em;
+  font: 700 clamp(2.15rem, 4.5vw, 3.6rem)/1.08 Manrope, ui-sans-serif, sans-serif;
+  letter-spacing: -.03em;
 }
 .shift-brief > header > p:last-child:not(.journey-context) {
   max-width: 56ch;

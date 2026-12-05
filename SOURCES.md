@@ -52,3 +52,9 @@ All new quest icons, badges, game layouts and fictional examples are original HT
 ## Gesture interaction
 
 - [W3C Pointer Events](https://www.w3.org/TR/pointerevents/latest/) and [MDN touch-action](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/touch-action), checked November 14, 2026. Informed original swipe handling and preservation of vertical scrolling and pinch zoom. No gesture library is bundled.
+
+## Opportunity browsing
+
+- Search, open shifts, and saved shifts are visible first. Category, location, eligibility, date, and sort controls sit under **Filters & sort**. [Hick’s Law](https://lawsofux.com/hicks-law/)
+- Each card uses a 44px save button and a clearly labeled **View shifts** button with a 44px minimum height. [Fitts’s Law](https://lawsofux.com/fittss-law/)
+- Search and filters share a bordered panel. Each card also groups its location, time, and eligibility in a separate bordered area. [Law of Common Region](https://lawsofux.com/law-of-common-region/)

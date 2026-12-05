@@ -30,7 +30,8 @@ const dayNumber = (date) => new Date(`${date}T12:00:00`).getDate();
 
 let state = loadState();
 evaluateGame(state);
-let ui = { calendarMonth: "2026-10", savedOnly: false, rosterEvent: "", search: "", category: "all", location: "all", availability: "all", dateRange: "all", sort: "relevance", studentGrade: "all", notificationFilter: "all" };
+const defaultOpportunityFilters = { search: "", savedOnly: false, openOnly: false, category: "all", location: "all", availability: "all", dateRange: "all", sort: "relevance" };
+let ui = { ...defaultOpportunityFilters, calendarMonth: "2026-10", rosterEvent: "", studentGrade: "all", notificationFilter: "all" };
 let pendingConfirm = null;
 let session = loadSession(state.users);
 function applySession() {
@@ -138,13 +139,15 @@ function eventCard(event) {
   const spots = futureOpenSpots(event);
   const shifts = futureShifts(event).slice().sort((a,b) => a.start.localeCompare(b.start));
   const next = shifts[0] || event.shifts[0];
-  return `<article class="card event-card">
+  return `<article class="card event-card volunteer-opportunity">
     <div class="event-art"><time datetime="${esc(event.date)}" title="${formatDate(event.date)}">${dateBox(event.date)}</time><button class="save ${saved ? "saved" : ""}" type="button" data-action="save-event" data-event="${event.id}" aria-label="${saved ? "Unsave" : "Save"} ${esc(event.title)}" aria-pressed="${saved}">${saved ? "♥" : "♡"}</button></div>
-    <div class="event-body"><span class="tag">${esc(event.category)}</span><h2><a href="#/event/${event.id}">${esc(event.title)} <span class="event-link-arrow" aria-hidden="true">↗</span></a></h2>
-      <div class="event-meta"><span><i aria-hidden="true">⌖</i> ${esc(event.location)}${event.locationType === "Hybrid" ? " · Hybrid" : ""}</span>
-      <span><i aria-hidden="true">◷</i> ${formatTime(next.start)}–${formatTime(next.end)}${shifts.length > 1 ? ` · +${shifts.length - 1} more` : ""}</span>
-      <span>Grade ${event.minGrade}+${event.requiredSkills.length ? ` · ${esc(event.requiredSkills.join(", "))}` : ""}</span></div>
-      <div class="event-footer"><span class="spots">${spots ? `<strong>${spots}</strong> ${spots === 1 ? "opening" : "openings"}` : "Waitlist"}</span></div>
+    <div class="event-body"><span class="tag">${esc(event.category)}</span><h2>${esc(event.title)}</h2>
+      <dl class="opportunity-facts" aria-label="Shift details">
+        <div><dt>Where</dt><dd>${esc(event.location)}${event.locationType === "Hybrid" ? " · Hybrid" : ""}</dd></div>
+        <div><dt>Time</dt><dd>${formatTime(next.start)}–${formatTime(next.end)}${shifts.length > 1 ? ` · +${shifts.length - 1} more` : ""}</dd></div>
+        <div><dt>Who</dt><dd>Grade ${event.minGrade}+${event.requiredSkills.length ? ` · ${esc(event.requiredSkills.join(", "))}` : ""}</dd></div>
+      </dl>
+      <div class="event-footer"><span class="spots">${spots ? `<strong>${spots}</strong> ${spots === 1 ? "opening" : "openings"}` : "Waitlist"}</span><a class="button button-primary" href="#/event/${encodeURIComponent(event.id)}" aria-label="View shifts for ${esc(event.title)}">View shifts</a></div>
     </div></article>`;
 }
 
@@ -249,7 +252,8 @@ function barChart(values, labels) {
 function exploreView() {
   const {id,subId}=routeInfo();
   const view=["calendar","map"].includes(id)?id:"grid";
-  const filterCount = [ui.category, ui.location, ui.availability, ui.dateRange].filter(value => value !== "all").length;
+  const filterCount = [ui.category !== "all", ui.location !== "all", ui.availability === "match", ui.dateRange !== "all", ui.sort !== "relevance"].filter(Boolean).length;
+  const hasFilters = Boolean(filterCount || ui.search || ui.savedOnly || ui.openOnly);
   const student = studentUser();
   const saved = new Set(savedOpportunities());
   let events = state.events.filter((event)=>event.status==="active" && futureShifts(event).length>0);
@@ -267,22 +271,29 @@ function exploreView() {
   if (ui.category!=="all") events=events.filter((event)=>event.category===ui.category);
   if (ui.location!=="all") events=events.filter((event)=>ui.location==="virtual"?/virtual|hybrid/i.test(event.locationType):event.locationType.toLowerCase().includes(ui.location));
   if (ui.dateRange==="week") { const until=new Date(`${state.clock.slice(0,10)}T12:00:00`);until.setDate(until.getDate()+7);const end=`${until.getFullYear()}-${String(until.getMonth()+1).padStart(2,"0")}-${String(until.getDate()).padStart(2,"0")}`;events=events.filter(e=>e.date>state.clock.slice(0,10)&&e.date<=end); }
-  if (ui.availability==="open") events=events.filter((event)=>futureOpenSpots(event)>0);
+  if (ui.openOnly) events=events.filter((event)=>futureOpenSpots(event)>0);
   if (ui.availability==="match") { const eligibleIds=new Set(recommendations(state,student).filter(item=>!item.blocked).map(item=>item.event.id));events=events.filter(event=>eligibleIds.has(event.id)); }
-  const calendarFilters={openOnly:ui.availability==="open",allowedShiftIds:ui.availability==="match"?new Set(recommendations(state,student).filter(item=>!item.blocked).map(item=>`${item.event.id}/${item.shift.id}`)):undefined};
+  const calendarFilters={openOnly:ui.openOnly,allowedShiftIds:ui.availability==="match"?new Set(recommendations(state,student).filter(item=>!item.blocked).map(item=>`${item.event.id}/${item.shift.id}`)):undefined};
   if (ui.sort==="newest") events.sort((a,b)=>(b.createdDate||"").localeCompare(a.createdDate||"")||a.date.localeCompare(b.date));
   if (ui.sort==="date") events.sort((a,b)=>a.date.localeCompare(b.date));
   if (ui.sort==="spots") events.sort((a,b)=>futureOpenSpots(b)-futureOpenSpots(a));
   if (ui.sort==="relevance") { const scoreMap=new Map(recommendedEvents(student,99).map((item)=>[item.event.id,item.score])); events.sort((a,b)=>(scoreMap.get(b.id)||0)-(scoreMap.get(a.id)||0)); }
   return `${pageHead("Opportunities", "", `<nav class="opportunity-view-tabs" data-opportunity-views aria-label="Opportunity view">${[["grid","Cards"],["calendar","Calendar"],["map","Map"]].map(([key,label])=>`<a href="#/explore${key==="grid"?"":`/${key}`}" ${view===key?'aria-current="page"':""}>${label}</a>`).join("")}</nav>`)}
-    <div class="opportunity-search"><label class="sr-only" for="search">Search opportunities</label>
+    <section class="opportunity-controls" aria-label="Search and filter opportunities">
+    <div class="opportunity-search" role="search" aria-label="Opportunities"><label class="sr-only" for="search">Search opportunities</label>
       <input type="search" form="opportunity-filters" id="search" name="search" value="${esc(ui.search)}" placeholder="Search opportunities">
       <button type="submit" form="opportunity-filters" class="button button-primary">Search</button></div>
-    <details class="opportunity-filter-panel"${filterCount || ui.sort !== "relevance" ? " open" : ""}>
+    <div class="opportunity-quick-filters" role="group" aria-label="Quick filters">
+      <button class="button button-light" type="button" data-action="filter-open-opportunities" aria-pressed="${ui.openOnly}">Open shifts only</button>
+      <button class="button button-light" type="button" data-action="filter-saved-opportunities" aria-pressed="${ui.savedOnly}">Saved only</button>
+      ${hasFilters ? '<button class="button button-link" type="button" data-action="clear-opportunity-filters">Clear filters</button>' : ""}
+    </div>
+    <details class="opportunity-filter-panel">
       <summary>Filters & sort${filterCount ? ` (${filterCount})` : ""}</summary>
-      <form id="opportunity-filters" class="filter-bar" data-form="filters"><div class="field"><label for="category">Category</label><select id="category" name="category"><option value="all">All categories</option>${CATEGORIES.map((category)=>`<option ${ui.category===category?"selected":""}>${esc(category)}</option>`).join("")}</select></div><div class="field"><label for="location">Location</label><select id="location" name="location"><option value="all">Any location</option><option value="in person" ${ui.location==="in person"?"selected":""}>In person</option><option value="virtual" ${ui.location==="virtual"?"selected":""}>Virtual / hybrid</option></select></div><div class="field"><label for="availability">Shifts</label><select id="availability" name="availability"><option value="all">All shifts</option><option value="open" ${ui.availability==="open"?"selected":""}>Open shifts only</option><option value="match" ${ui.availability==="match"?"selected":""}>Matches my profile</option></select></div><div class="field"><label for="date-range">When</label><select id="date-range" name="dateRange"><option value="all">All upcoming dates</option><option value="week" ${ui.dateRange==="week"?"selected":""}>Next seven days</option></select></div><div class="field"><label for="sort">Sort</label><select id="sort" name="sort"><option value="relevance" ${ui.sort==="relevance"?"selected":""}>Relevance</option><option value="newest" ${ui.sort==="newest"?"selected":""}>Newly posted</option><option value="date" ${ui.sort==="date"?"selected":""}>Date</option><option value="spots" ${ui.sort==="spots"?"selected":""}>Most open spots</option></select></div><button class="button button-primary" type="submit">Apply</button></form></details>
+      <form id="opportunity-filters" class="filter-bar" data-form="filters"><div class="field"><label for="category">Category</label><select id="category" name="category"><option value="all">All categories</option>${CATEGORIES.map((category)=>`<option ${ui.category===category?"selected":""}>${esc(category)}</option>`).join("")}</select></div><div class="field"><label for="location">Location</label><select id="location" name="location"><option value="all">Any location</option><option value="in person" ${ui.location==="in person"?"selected":""}>In person</option><option value="virtual" ${ui.location==="virtual"?"selected":""}>Virtual / hybrid</option></select></div><div class="field"><label for="availability">Eligibility</label><select id="availability" name="availability"><option value="all">Any eligibility</option><option value="match" ${ui.availability==="match"?"selected":""}>Matches my profile</option></select></div><div class="field"><label for="date-range">When</label><select id="date-range" name="dateRange"><option value="all">All upcoming dates</option><option value="week" ${ui.dateRange==="week"?"selected":""}>Next seven days</option></select></div><div class="field"><label for="sort">Sort</label><select id="sort" name="sort"><option value="relevance" ${ui.sort==="relevance"?"selected":""}>Relevance</option><option value="newest" ${ui.sort==="newest"?"selected":""}>Newly posted</option><option value="date" ${ui.sort==="date"?"selected":""}>Date</option><option value="spots" ${ui.sort==="spots"?"selected":""}>Most open spots</option></select></div><button class="button button-primary" type="submit">Apply</button></form></details>
+    </section>
     <p class="swipe-hint"><span aria-hidden="true">↔</span> Swipe to switch views</p><section aria-label="Opportunity results">
-    <div class="card-head"><h2>${events.length} fictional ${events.length === 1 ? "opportunity" : "opportunities"}${view === "calendar" ? " across all dates" : ""}</h2><button class="button button-light" type="button" data-action="filter-saved-opportunities" aria-pressed="${ui.savedOnly}">Saved only</button></div>
+    <div class="card-head"><h2 id="opportunity-result-count" tabindex="-1">${events.length} fictional ${events.length === 1 ? "opportunity" : "opportunities"}${view === "calendar" ? " across all dates" : ""}</h2></div>
     ${view==="calendar" ? opportunityCalendarView(events,state.clock,subId,calendarFilters) : view==="map" ? mapView(events) : events.length ? `<div class="event-grid">${events.map(eventCard).join("")}</div>` : emptyState(ui.savedOnly ? "No saved matches" : "No matching opportunities", "Change your filters.")}</section>`;
 }
 
@@ -555,8 +566,8 @@ function renderSignIn() {
 function signOut() {
   endSession();session=null;pendingConfirm=null;
   document.querySelectorAll('dialog[open]').forEach(item=>item.close());
-  ui.search="";ui.category="all";ui.location="all";ui.availability="all";ui.dateRange="all";ui.sort="relevance";
-  ui.savedOnly=false;ui.rosterEvent="";
+  Object.assign(ui, defaultOpportunityFilters);
+  ui.rosterEvent="";
   location.hash="#/login";render();document.querySelector('#login-username')?.focus();
 }
 function submitSignIn(form,data) {
@@ -587,6 +598,16 @@ function render() {
   try { content=(views[safeRoute]||views.dashboard)(); title=safeRoute==="explore"&&id==="calendar"?"Opportunities calendar":names[safeRoute]||"Dashboard"; }
   catch(error) { console.error(error); content=`${pageHead("This page couldn’t load.")}<a class="button button-primary" href="#/dashboard">Return to dashboard</a>`; title="Error"; }
   app.innerHTML=shell(content,safeRoute); document.title=`${title} | CivicShift`;
+}
+
+function updateOpportunityResults(focusSelector, announce = false) {
+  const filtersWereOpen = document.querySelector(".opportunity-filter-panel")?.open;
+  render();
+  const filters = document.querySelector(".opportunity-filter-panel");
+  if (filters && filtersWereOpen) filters.open = true;
+  document.querySelector(focusSelector)?.focus({preventScroll: focusSelector !== "#opportunity-result-count"});
+  const resultCount = document.querySelector("#opportunity-result-count");
+  if (announce && resultCount) showToast(resultCount.textContent);
 }
 
 function showToast(message) {
@@ -676,10 +697,16 @@ document.addEventListener("click",(event)=>{
   if(action==="toggle-dark") { state.settings.dark=!state.settings.dark; saveState(); render(); }
   if(action==="copy-opportunity-calendar") { copyOpportunityCalendar(); return; }
   if(action==="notification-filter") { ui.notificationFilter=target.dataset.filter; render(); }
-  if (action === "filter-saved-opportunities") {
-    ui.savedOnly = !ui.savedOnly;
-    render();
-    document.querySelector('[data-action="filter-saved-opportunities"]')?.focus({preventScroll:true});
+  if (action === "filter-saved-opportunities" || action === "filter-open-opportunities") {
+    if (action === "filter-saved-opportunities") ui.savedOnly = !ui.savedOnly;
+    else ui.openOnly = !ui.openOnly;
+    updateOpportunityResults(`[data-action="${action}"]`, true);
+    return;
+  }
+  if (action === "clear-opportunity-filters") {
+    Object.assign(ui, defaultOpportunityFilters);
+    updateOpportunityResults("#search", true);
+    return;
   }
   if (action === "save-event") {
     const id = target.dataset.event;
@@ -728,7 +755,14 @@ document.addEventListener("submit",(event)=>{
   if(kind==="resolve-absence"){confirmDomain("Finalize this absence review?",{type:"resolve-absence",absenceId:String(data.get("absenceId")),outcome:String(data.get("outcome")),reason:String(data.get("reason"))},"An unexcused outcome deducts 5 reputation points. Excused outcomes remove any previous deduction. Your reason is recorded.");return;}
   if(kind==="correct-hour"){confirmDomain("Correct this time card?",{type:"correct-hour",hourId:String(data.get("hourId")),status:String(data.get("status")),reason:String(data.get("reason"))},"Hours, reputation, quest progress, and school totals will update from the corrected evidence.");return;}
   if(kind==="clock"){runDomainAction({type:"clock",value:String(data.get("value"))});return;}
-  if(kind==="filters"){ui.search=String(data.get("search")||"").trim();ui.category=String(data.get("category"));ui.location=String(data.get("location"));ui.availability=String(data.get("availability"));ui.sort=String(data.get("sort"));ui.dateRange=String(data.get("dateRange")||"all");render();(document.querySelector(".opportunity-filter-panel summary")||document.querySelector('[data-form="filters"] button[type="submit"]'))?.focus({preventScroll:true});return;}
+  if (kind === "filters") {
+    ui.search = String(data.get("search") || "").trim();
+    for (const key of ["category", "location", "availability", "sort", "dateRange"]) {
+      ui[key] = String(data.get(key) || defaultOpportunityFilters[key]);
+    }
+    updateOpportunityResults("#opportunity-result-count");
+    return;
+  }
   if(kind==="profile"){
     if(state.role!=="student")return;
     const candidate=clone(state),user=candidate.users.find(u=>u.id===currentUser().id);

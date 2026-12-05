@@ -21,10 +21,6 @@
   color: var(--ink);
   font: inherit;
 }
-.opportunity-search + .opportunity-filter-panel .filter-bar {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
-}
 @media (pointer: fine) {
   .swipe-hint { display: none; }
 }
-.event-link-arrow { color: var(--blue); font-size: 0.7em; }

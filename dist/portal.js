@@ -1,5 +1,6 @@
 import { studentJourney } from "./student-journey.js?v=2";
 import { installAvailabilityDrag } from "./availability-drag.js";
+import { revealOnScroll } from "./scroll-reveal.js";
 import { staffJourney } from "./staff-journey.js?v=1";
 import { CATEGORIES, DEMO_TODAY, ROLE_LABELS } from "./data.js";
 import { STORAGE_KEY, INITIAL_CLOCK, seedState, loadState, persistState } from "./state.js?v=9";
@@ -20,6 +21,22 @@ const app = document.querySelector("#app");
 const dialog = document.querySelector("#app-dialog");
 const dialogContent = document.querySelector("#dialog-content");
 const toastRegion = document.querySelector(".toast-region");
+let stopScrollReveal;
+let renderedRoute;
+
+function renderWorkspace(content, route) {
+  stopScrollReveal?.();
+  app.innerHTML = content;
+  if (route !== renderedRoute) {
+    const workspace = app.querySelector("#workspace");
+    // Measure after hash navigation restores or resets the scroll position.
+    const frame = requestAnimationFrame(() => {
+      stopScrollReveal = revealOnScroll(workspace);
+    });
+    stopScrollReveal = () => cancelAnimationFrame(frame);
+  }
+  renderedRoute = route;
+}
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const uid = (prefix) => `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2, 7)}`;
@@ -645,7 +662,7 @@ function accountView() {
   return `<div class="sign-in-layout"><section class="sign-in-card"><h1>Sign in</h1><form data-form="sign-in"><div class="field"><label for="login-username">Username</label><input id="login-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required aria-describedby="login-error"></div><div class="field"><label for="login-password">Password</label><div class="password-field"><input id="login-password" name="password" type="password" autocomplete="current-password" required aria-describedby="login-error"><button type="button" class="password-toggle" data-action="toggle-password" aria-label="Show password" aria-pressed="false">Show</button></div></div><p id="login-error" class="login-error" role="alert"></p><button class="button button-primary sign-in-submit" type="submit">Sign in</button></form><p class="sign-in-note">Use a shared test account and fictional details.</p><details class="test-accounts"><summary>Test accounts</summary><p>Shared password: <code>${DEMO_PASSWORD}</code></p><dl>${TEST_ACCOUNTS.filter(account=>primary.includes(account.username)).map(account=>`<div><dt>${esc(ROLE_LABELS[account.role])}</dt><dd><code>${esc(account.username)}</code></dd></div>`).join('')}</dl><details><summary>More profiles</summary><dl>${TEST_ACCOUNTS.filter(account=>!primary.includes(account.username)).map(account=>`<div><dt>${esc(getUser(account.userId)?.name||ROLE_LABELS[account.role])}</dt><dd><code>${esc(account.username)}</code></dd></div>`).join('')}</dl></details></details></section></div>`;
 }
 function renderSignIn() {
-  app.innerHTML=`<header class="sign-in-header"><span class="community-brand"><span class="brand-mark" aria-hidden="true">✳</span> CivicShift</span></header><main id="workspace" tabindex="-1">${accountView()}</main>`;
+  renderWorkspace(`<header class="sign-in-header"><span class="community-brand"><span class="brand-mark" aria-hidden="true">✳</span> CivicShift</span></header><main id="workspace" tabindex="-1">${accountView()}</main>`, "sign-in");
   document.title="Sign in | CivicShift";
 }
 function signOut() {
@@ -682,7 +699,8 @@ function render() {
   const names={progress:"Progress",leaderboard:"School leaderboard",stories:"Community stories",dashboard:"Dashboard",explore:"Opportunities",event:"Event details",calendar:"Calendar",hours:"Hours",portfolio:"Portfolio",profile:"Profile",events:"Events",approvals:"Approvals",roster:"Roster",communications:"Announcements",notifications:"Notifications",reports:"Reports",people:"People",safety:"Safety",activity:"Audit history",students:"Student hours",help:"Help Center",about:"About"};
   try { content=(views[safeRoute]||views.dashboard)(); title=safeRoute==="explore" ? ({calendar:"Opportunity calendar",map:"Opportunity map"}[id] || "Opportunities") : names[safeRoute]||"Dashboard"; }
   catch(error) { console.error(error); content=`${pageHead("This page couldn’t load.")}<a class="button button-primary" href="#/dashboard">Return to dashboard</a>`; title="Error"; }
-  app.innerHTML=shell(content,safeRoute); document.title=`${title} | CivicShift`;
+  renderWorkspace(shell(content,safeRoute), [safeRoute, id, subId].join("/"));
+  document.title=`${title} | CivicShift`;
   const availabilityGrid = app.querySelector("[data-availability-grid]");
   if (availabilityGrid) installAvailabilityDrag(availabilityGrid, updateUnavailableDates);
 }

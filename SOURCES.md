@@ -9,7 +9,8 @@ The competition document informed the project's focus on accessibility, responsi
 ## Visual assets
 
 - CivicShift logo mark: original inline SVG created for this project.
-- Dashboard, calendar, opportunity art, icons, and decorative graphics: original HTML/CSS/SVG created for this project.
+- Dashboard, calendar, icons, and paper surfaces use original HTML, CSS, and SVG created for this project.
+- The opportunity desk uses original ImageGen illustrations of volunteer activities, a modern high school volunteer center, navigation objects, a maple desktop, and a fictional neighborhood map. The optimized WebP files are bundled in `dist/assets/opportunity-desk/`.
 - Minimal quest-board paper surfaces, folded corners, and cause stamps: original CSS and inline SVG created for this project. Personal quest marks use original styling and standard text symbols.
 - No stock photography, external icon library, website template, or third-party visual asset is used in the current website or demonstration portal.
 
@@ -55,8 +56,8 @@ All new quest icons, badges, game layouts and fictional examples are original HT
 
 ## Opportunity browsing
 
-- Each card uses a 44px save button and a clearly labeled **View shifts** button with a 44px minimum height. [Fitts’s Law](https://lawsofux.com/fittss-law/)
-- Search and filters share a bordered panel. Each card also groups its location, time, and eligibility in a separate bordered area. [Law of Common Region](https://lawsofux.com/law-of-common-region/)
+- Each pinned note has a separate 44px save button. The illustration, title, and **View shifts** label share one large link. [Fitts’s Law](https://lawsofux.com/fittss-law/)
+- Search and filters share a bordered panel. Each pinned note groups its location, time, and eligibility together. [Law of Common Region](https://lawsofux.com/law-of-common-region/)
 
 ## Event illustrations
 

@@ -1,0 +1,35 @@
+.room-camera-shot {
+  --camera-pitch: -3deg;
+  --camera-yaw: 1deg;
+  --camera-duration: 680ms;
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, transparent 35%, rgb(41 29 20 / .2));
+  animation: room-camera-dissolve var(--camera-duration) linear both;
+}
+.room-camera-shot[data-target="desk"] { --camera-pitch: 13deg; --camera-yaw: -2deg; }
+.room-camera-shot img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  max-height: none;
+  user-select: none;
+  animation: room-camera-approach var(--camera-duration) cubic-bezier(.4, .13, .22, 1) both;
+}
+@keyframes room-camera-approach {
+  from { transform: translate3d(0, 0, 0) perspective(950px) rotateX(0) rotateY(0) scale(1); }
+  to {
+    transform: translate3d(var(--camera-pan-x), var(--camera-pan-y), 0)
+      perspective(950px) rotateX(var(--camera-pitch)) rotateY(var(--camera-yaw)) scale(var(--camera-zoom));
+  }
+}
+@keyframes room-camera-dissolve {
+  0%, 52% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-camera-shot { display: none; }
+}

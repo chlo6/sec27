@@ -1,6 +1,3 @@
-.opportunity-view-tabs { display:flex; flex-wrap:wrap; gap:5px; }
-.opportunity-view-tabs a { display:flex; align-items:center; min-height:44px; padding:0 17px; border:1px solid var(--line); border-radius:3px; font-size:13px; }
-.opportunity-view-tabs a[aria-current] { color:#fff; background:var(--blue-button); border-color:var(--blue-button); }
 .opportunity-calendar { border:1px solid var(--line); background:var(--paper); border-radius:3px; overflow:hidden; }
 .opportunity-calendar-head { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:24px; }
 .opportunity-calendar-head h2 { font-family:Georgia,serif; font-size:30px; font-weight:400; margin:0 0 7px; }
@@ -63,7 +60,7 @@
 }
 .opportunity-controls .opportunity-search { max-width: none; margin: 0; }
 .opportunity-controls .opportunity-search input { min-height: 44px; font-size: 1rem; }
-.opportunity-controls .button, .volunteer-opportunity .event-footer .button { font-size: .875rem; }
+.opportunity-controls .button { font-size: .875rem; }
 [data-action="filter-saved-opportunities"][aria-pressed="true"] {
   color: var(--blue);
   border-color: var(--blue);
@@ -98,28 +95,3 @@
   background-position: right .7rem center;
 }
 .volunteer-opportunity { display: flex; flex-direction: column; }
-.volunteer-opportunity .event-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; }
-.volunteer-opportunity .save {
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--line);
-  background: var(--paper);
-}
-.volunteer-opportunity .save.saved { color: var(--blue); background: var(--blue-soft); }
-.opportunity-facts {
-  width: 100%;
-  display: grid;
-  gap: 8px;
-  margin: 5px 0 16px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: var(--sheet);
-  font-size: .875rem;
-}
-.opportunity-facts > div { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 8px; }
-.opportunity-facts dt { color: var(--soft); font-weight: 700; }
-.opportunity-facts dd { margin: 0; overflow-wrap: anywhere; }
-.volunteer-opportunity .event-footer { width: 100%; margin-top: auto; flex-wrap: wrap; }
-.volunteer-opportunity .event-footer .spots { font-size: .875rem; }
-.volunteer-opportunity .event-footer .button { min-height: 44px; padding-inline: 12px; }

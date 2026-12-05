@@ -70,7 +70,7 @@ Organizers see attendance or a review task for their own events. Admins see the 
 
 ## Opportunities and personal quests
 
-Browse shifts in **Opportunities** using Cards, Calendar, or Map. Published community stories appear on related event pages and are included in keyword search. Use **Saved only** to find bookmarked opportunities. Previously saved quests carry over as bookmarks for their linked events.
+Browse shifts in **Opportunities** from the volunteer center. Select the opportunity board straight ahead to open the illustrated opportunity notes, or look down and select the desk calendar or neighborhood map. Selecting a pinned illustration opens its shifts. In close-up, swipe horizontally to change views or choose **Volunteer center** to step back. Reduced-motion settings open each station instantly. Published community stories appear on related event pages and are included in keyword search. Use **Saved only** to find bookmarked opportunities. Previously saved quests carry over as bookmarks for their linked events.
 
 Open **Menu → Progress** for personal quest badges, reputation, and the school service goal. Use **Menu → My calendar** to see your own schedule.
 

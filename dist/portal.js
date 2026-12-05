@@ -3,7 +3,7 @@ import { STORAGE_KEY, INITIAL_CLOCK, seedState, loadState, persistState } from "
 import { act, eligibility, canManage, canReviewHour, recommendations, verifiedHours, reportData, studentCSV, hoursCSV, reportCSV, calendarFile } from "./domain.js";
 import { publishedStoriesByEvent, storiesView, commonNav } from "./community.js?v=13";
 import { evaluateGame, reputationPoints } from "./game.js";
-import { progressView, leaderboardView, progressSnapshot, weekCalendar, studentShiftTools, codePanel, assessmentPanel, absencePanel, rulesPanel } from "./game-ui.js?v=11";
+import { progressView, leaderboardView, progressSnapshot, studentShiftTools, codePanel, assessmentPanel, absencePanel, rulesPanel } from "./game-ui.js?v=12";
 import { installAssistant } from "./assistant.js?v=2";
 import { opportunityCalendarView } from "./opportunity-calendar.js?v=2";
 import { PUBLIC_CALENDAR_URL } from "./opportunity-feed.js";
@@ -151,7 +151,6 @@ function dashboardView() {
 
 function studentDashboard() {
   const student = currentUser();
-  const matches = recommendedEvents(student);
   const upcoming = state.signups.filter((signup) => signup.studentId === student.id && ["approved","pending","waitlist","offered"].includes(signup.status))
     .map((signup) => ({ ...signup, event: getEvent(signup.eventId) }))
     .filter((item) => item.event?.status === "active" && item.event.date >= state.clock.slice(0,10))
@@ -172,9 +171,7 @@ function studentDashboard() {
         return `<div class="list-row">${dateBox(item.event.date)}<div class="list-copy"><a href="#/event/${item.event.id}"><strong>${esc(item.event.title)}</strong></a>
           <span>${esc(shift.name)} · ${formatTime(shift.start)}–${formatTime(shift.end)} · ${esc(item.event.location)}</span></div><div class="list-side">${statusPill(item.status)}</div></div>`;
       }).join("")}</div>` : '<p>No upcoming shifts.</p>'}</article>
-    <section style="margin-top:20px"><div class="card-head"><h2>Recommended shifts</h2><a class="button button-link" href="#/explore">All opportunities →</a></div>
-      ${matches.length ? `<div class="event-grid">${matches.map(({event}) => eventCard(event)).join("")}</div>` : '<p>No matches. <a href="#/profile">Edit interests and availability</a></p>'}</section>
-    <section class="game-progress-layout">${progressSnapshot(state,student.id)}</section>${weekCalendar(state)}`;
+    <section class="game-progress-layout">${progressSnapshot(state,student.id)}</section>`;
 }
 
 function organizerDashboard() {

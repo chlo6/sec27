@@ -14,11 +14,6 @@ export function teamCard(s,id) {
 export function progressSnapshot(s,id) {
   return `<article class="card"><div class="card-head"><h2>Personal badges</h2><a href="#/progress">Progress →</a></div>${questCards(s,id,true)}</article>${teamCard(s,id)}`;
 }
-export function weekCalendar(s) {
-  const start=new Date(`${s.clock.slice(0,10)}T12:00:00`);
-  const days=Array.from({length:7},(_,i)=>{const date=new Date(start);date.setDate(date.getDate()+i+1);return {date:`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`,label:date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})};});
-  return `<article class="card week-card"><div class="card-head"><div><h2>Shifts in the next 7 days</h2></div><a href="#/explore" class="button button-link">Browse shifts →</a></div><div class="week-grid">${days.map(d=>{const events=s.events.filter(e=>e.status==='active'&&e.date===d.date&&e.shifts.some(sh=>`${e.date}T${sh.start}`>=s.clock));return `<div class="week-day"><time datetime="${d.date}">${x(d.label)}</time>${events.length?events.map(e=>`<a href="#/event/${e.id}"><strong>${x(e.title)}</strong><small>${e.shifts.filter(sh=>`${e.date}T${sh.start}`>=s.clock).reduce((n,sh)=>n+Math.max(0,sh.capacity-sh.filled),0)} spots · ${x(e.location)}</small></a>`).join(''):'<span class="week-empty"><span aria-hidden="true">—</span><span class="sr-only">No shifts</span></span>'}</div>`;}).join('')}</div></article>`;
-}
 export function rulesPanel() {
   return `<details class="card scoring-rules"><summary>How reputation works</summary>
     <p>Hours measure verified service time. Points reflect reliability, contribution and how often you volunteer.</p>

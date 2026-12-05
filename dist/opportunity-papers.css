@@ -1,145 +1,105 @@
 .opportunity-calendar,
 .calendar-subscription,
-.folded-map-sheet {
-  --leaf: #fffaed;
-  --leaf-shade: #f0e8d4;
-  --leaf-ink: #352f25;
-  --leaf-muted: #695d49;
-  --leaf-rule: #cec3a8;
-  --leaf-blue: #254d91;
-  --leaf-note: #e9eff7;
-  color: var(--leaf-ink);
+.opportunity-map-view {
+  --detail-bg: var(--paper);
+  --detail-ink: var(--ink);
+  --detail-muted: var(--soft);
+  --detail-rule: var(--line);
+  --detail-tint: #f3f5f8;
+  --detail-blue: #284d93;
+  --detail-blue-tint: #edf2fb;
+  color: var(--detail-ink);
 }
-body.dark :is(.opportunity-calendar, .calendar-subscription, .folded-map-sheet) {
-  --leaf: #322d26;
-  --leaf-shade: #3e382e;
-  --leaf-ink: #f9f0db;
-  --leaf-muted: #d6c9ac;
-  --leaf-rule: #6e604c;
-  --leaf-blue: #adc8ff;
-  --leaf-note: #364452;
+body.dark :is(.opportunity-calendar, .calendar-subscription, .opportunity-map-view) {
+  --detail-tint: #272a2e;
+  --detail-blue: #b0c9ff;
+  --detail-blue-tint: #29364c;
 }
-.opportunity-calendar {
-  position: relative;
-  isolation: isolate;
-  padding-top: 24px;
-  border: 1px solid var(--leaf-rule);
-  border-radius: 13px 12px 10px 7px;
-  background: var(--leaf);
-  box-shadow: 0 3px 0 var(--leaf-shade), 0 4px 0 #9b896c, 1px 7px 10px #51391e2b;
+
+.opportunity-calendar,
+.calendar-subscription {
+  border: 1px solid var(--detail-rule);
+  border-radius: 12px;
+  background: var(--detail-bg);
 }
-/* The top edge carries punched holes and curved metal bindings. */
-.opportunity-calendar::before {
-  content: "";
-  position: absolute;
-  inset: 0 22px auto;
-  height: 27px;
-  pointer-events: none;
-  background-image:
-    radial-gradient(ellipse 3px 15px at 53% 0, transparent 66%, #857d66 69% 84%, #d9ceaf 88% 94%, transparent 98%),
-    radial-gradient(ellipse 4px 3px at 50% 14px, #514b3d 65%, #c7bda3 84%, transparent 98%);
-  background-size: 30px 25px;
-  background-repeat: repeat-x;
+.opportunity-calendar-head { padding: clamp(18px, 2.6vw, 30px); }
+.opportunity-calendar-head h2, .map-directory h2, .map-cluster-list h3 {
+  margin: 0 0 7px;
+  color: var(--detail-ink);
+  font: 650 clamp(21px, 2.1vw, 30px)/1.15 Manrope, ui-sans-serif, sans-serif;
+  letter-spacing: -.04em;
 }
-.opportunity-calendar-head { padding: 8px clamp(14px, 2.3vw, 30px) 20px; }
-.opportunity-calendar-head h2 { color: var(--leaf-ink); }
-.opportunity-calendar-head p,
-.opportunity-month th,
-.opportunity-slot .slot-time,
-.calendar-empty p,
-.calendar-subscription .calendar-note { color: var(--leaf-muted); }
+.opportunity-calendar-head p, .opportunity-month th, .opportunity-slot .slot-time,
+.calendar-empty p, .calendar-subscription .calendar-note, .slot-location {
+  color: var(--detail-muted);
+}
 .opportunity-month-nav .button {
+  min-width: 44px;
   min-height: 44px;
-  border: 1px solid var(--leaf-rule);
-  border-radius: 7px 8px 6px 8px;
-  color: var(--leaf-ink);
-  background: var(--leaf);
+  border: 1px solid var(--detail-rule);
+  border-radius: 7px;
+  background: var(--detail-bg);
+  color: var(--detail-ink);
 }
 .opportunity-month th {
-  border-color: var(--leaf-rule);
-  background: var(--leaf-shade);
-  letter-spacing: .05em;
+  border-color: var(--detail-rule);
+  background: var(--detail-tint);
+  font-weight: 650;
 }
-.opportunity-month td { height: 86px; border-color: var(--leaf-rule); }
-.opportunity-month .calendar-padding { background: var(--leaf-shade); }
-.opportunity-month td.demo-today > time { background: #2e5687; color: white; }
+.opportunity-month td { height: 78px; border-color: var(--detail-rule); }
+.opportunity-month .calendar-padding { background: var(--detail-tint); }
+.opportunity-month td.demo-today > time { background: #3157ac; color: #fff; }
 .opportunity-slot {
-  position: relative;
-  color: var(--leaf-ink);
-  background: var(--leaf-note);
+  gap: 2px;
   border: 0;
-  border-radius: 2px 4px 6px 3px;
-  box-shadow: inset 2px 0 var(--leaf-blue), 0 1px 2px #46341929;
+  border-inline-start: 2px solid var(--detail-blue);
+  border-radius: 3px 6px 6px 3px;
+  background: var(--detail-blue-tint);
+  color: var(--detail-ink);
 }
-.opportunity-slot:hover { outline-color: var(--leaf-blue); }
-.opportunity-slot .new-opportunity, .calendar-help { color: var(--leaf-blue); }
-.calendar-subscription {
-  background: var(--leaf);
-  border: 1px solid var(--leaf-rule);
-  border-radius: 6px 9px 7px 6px;
-  box-shadow: 1px 2px 4px #4634191f;
-}
-.calendar-subscription .field label { color: var(--leaf-ink); }
+.opportunity-slot .slot-time { font-variant-numeric: tabular-nums; }
+.opportunity-month .slot-location { display: none; }
+.opportunity-slot .new-opportunity, .calendar-help { color: var(--detail-blue); }
+.opportunity-slot:hover { outline-color: var(--detail-blue); }
+.calendar-subscription { margin-top: 16px; }
+.calendar-subscription .field label { color: var(--detail-ink); }
 
-.folded-map-sheet {
-  overflow: clip;
-  border: 1px solid var(--leaf-rule);
-  border-radius: 5px 8px 7px 4px;
-  background: var(--leaf);
-  box-shadow: 1px 4px 9px #51391e31;
-}
 .location-map {
   position: relative;
   isolation: isolate;
-  min-height: 260px;
-  height: clamp(260px, 33vw, 430px);
-  border: clamp(5px, 1vw, 12px) solid var(--leaf);
-  background: #e9e2c8 url("assets/opportunity-desk/neighborhood-map.webp") center / cover;
+  height: clamp(300px, 36vw, 490px);
+  border: 1px solid var(--detail-rule);
+  border-radius: 12px;
+  background: #e5ebe7 url("assets/opportunities/street-plan.svg") center / cover;
 }
-.location-map::before,
-.location-map::after {
+body.dark .location-map {
+  background-image: linear-gradient(#15223452, #15223452), url("assets/opportunities/street-plan.svg");
+}
+.map-caption {
   position: absolute;
-  inset: 0;
-  content: "";
-  pointer-events: none;
-}
-.location-map::before {
-  background: linear-gradient(90deg,
-    transparent 25%, #5c492315 32.8%, #543d343c 33.2%, #fff6dc96 33.4%, transparent 37%,
-    transparent 63%, #fff6dc80 66.3%, #574c362e 66.6%, transparent 73%);
-}
-.location-map::after {
-  background: linear-gradient(0deg, transparent 46%, #64503719 49.8%, #fff6df69 50.1%, transparent 53%);
-}
-.map-cartouche {
-  position: absolute;
-  left: clamp(8px, 1.6vw, 20px);
-  bottom: clamp(8px, 1.6vw, 20px);
-  max-width: calc(100% - 16px);
+  left: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 24px);
   margin: 0;
   padding: 4px 8px;
-  border: 1px solid #ac9679;
-  border-radius: 2px;
-  color: #544632;
-  background: #fffbeded;
-  font: italic 13px/1.4 Georgia, serif;
+  border-radius: 5px;
+  background: var(--detail-bg);
+  color: var(--detail-muted);
+  font: 550 12px/1.45 Manrope, sans-serif;
 }
-.location-pin {
-  position: absolute;
-  z-index: 1;
-  transform: translate(-50%, -50%);
-}
+.location-pin { position: absolute; z-index: 1; transform: translate(-50%, -50%); }
 .location-marker {
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border: 0;
+  border-radius: 50%;
   background: transparent;
-  color: #fff;
-  font: 700 16px/1 Manrope, sans-serif;
-  position: relative;
-  isolation: isolate;
+  color: white;
+  font: 750 15px/1 Manrope, sans-serif;
   text-decoration: none;
   cursor: pointer;
 }
@@ -147,78 +107,95 @@ body.dark :is(.opportunity-calendar, .calendar-subscription, .folded-map-sheet) 
   content: "";
   position: absolute;
   z-index: -1;
-  width: 30px;
-  height: 30px;
-  border: 2px solid #fff8e8;
-  border-radius: 50% 50% 50% 20%;
-  transform: rotate(-45deg);
-  background: #2d5288;
-  box-shadow: -2px 2px 3px #322c264f;
-}
-.location-marker:is(:hover, :focus-visible)::before { background: #1a3561; }
-.map-directory { padding: clamp(14px, 2.5vw, 30px); }
-.map-directory section + section { padding-top: 22px; }
-.map-directory h2, .map-cluster-list h3 {
-  margin: 0 0 12px;
-  color: var(--leaf-ink);
-  font: 400 clamp(21px, 2.2vw, 30px)/1.15 Georgia, serif;
-}
-.map-directory ul, .map-cluster-list ul { list-style: none; margin: 0; padding: 0; }
-.map-directory ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); column-gap: 22px; }
-.map-directory-link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 3px;
-  min-height: 48px;
-  border-top: 1px dashed var(--leaf-rule);
-}
-.map-directory-link:hover strong { color: var(--leaf-blue); text-decoration: underline; }
-.map-directory-link strong, .map-directory-link small { display: block; overflow-wrap: anywhere; }
-.map-directory-link strong { font-weight: 700; font-size: 14px; }
-.map-directory-link small { color: var(--leaf-muted); font-size: 12px; }
-.map-key-mark {
-  display: grid;
-  flex: 0 0 24px;
-  place-items: center;
-  height: 24px;
-  color: var(--leaf-blue);
-  border: 1px solid var(--leaf-blue);
+  inset: 5px;
+  border: 2px solid white;
   border-radius: 50%;
-  font-size: 11px;
-  font-weight: 750;
+  background: #234c95;
+  box-shadow: 0 2px 5px #15253540;
 }
-.map-key-mark.unplotted { border-color: var(--leaf-rule); }
+.location-marker:is(:hover, :focus-visible)::before { background: #16356c; }
+.map-directory { min-width: 0; padding-block: 22px; }
+.map-directory section + section { margin-top: 22px; }
+.map-directory h2, .map-cluster-list h3 { font-size: 19px; }
+.map-directory ul, .map-cluster-list ul { list-style: none; margin: 0; padding: 0; }
+.map-directory ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 0 20px;
+}
+.map-directory-entry {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--detail-rule);
+  color: var(--detail-ink);
+  text-decoration: none;
+}
+.map-entry-copy strong, .map-entry-copy small { display: block; overflow-wrap: anywhere; }
+.map-entry-copy strong { margin-bottom: 2px; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.map-entry-copy small { color: var(--detail-muted); font-size: 12px; line-height: 1.5; }
+.map-directory-photo { position: relative; display: block; border-radius: 6px; overflow: hidden; }
+.map-directory-photo img { width: 54px; height: 54px; border-radius: 6px; object-fit: cover; }
+.map-key-mark {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border: 2px solid var(--detail-bg);
+  border-radius: 50%;
+  background: #234c95;
+  color: white;
+  font: 700 10px/1 Manrope, sans-serif;
+}
 .map-cluster-list {
   inset: 0;
   margin: auto;
-  width: min(24rem, calc(100% - 32px));
+  width: min(26rem, calc(100% - 32px));
   max-height: 80dvh;
   overflow: auto;
-  padding: 16px 20px;
-  border: 1px solid var(--leaf-rule);
-  border-radius: 8px 9px 7px 6px;
-  background: var(--leaf);
-  color: var(--leaf-ink);
-  box-shadow: 0 8px 28px #322c2645;
+  border: 1px solid var(--detail-rule);
+  border-radius: 12px;
+  padding: 12px 20px 16px;
+  background: var(--detail-bg);
+  color: var(--detail-ink);
+  box-shadow: 0 8px 32px #17223538;
 }
-.map-cluster-list::backdrop { background: #392f244c; }
-.map-cluster-list header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.map-cluster-list h3 { margin: 0; font-size: 20px; }
+.map-cluster-list::backdrop { background: #17223559; }
+.map-cluster-list header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.map-cluster-list h3 { margin: 0; }
 .map-close {
-  flex: 0 0 44px;
+  min-width: 44px;
   min-height: 44px;
-  border: none;
+  border: 0;
+  border-radius: 6px;
   background: transparent;
-  color: var(--leaf-ink);
+  color: var(--detail-ink);
   font-size: 22px;
 }
+.map-close:hover { background: var(--detail-tint); }
 @supports not selector(:popover-open) {
   .map-cluster-list, .location-marker[popovertarget] { display: none; }
 }
+@media (min-width: 900px) {
+  .opportunity-map-view:has(.location-map) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(290px, 1fr);
+    align-items: start;
+    column-gap: clamp(20px, 2.8vw, 34px);
+  }
+  .opportunity-map-view .location-map { position: sticky; top: 12px; }
+  .location-map + .map-directory { padding-block: 0; }
+  .location-map + .map-directory ul { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 760px) {
-  .opportunity-calendar-head { padding: 10px 16px 18px; gap: 12px; }
-  .agenda-day { padding: 16px; border-color: var(--leaf-rule); }
-  .agenda-day h3 { color: var(--leaf-ink); }
-  .location-map { height: 285px; }
+  .opportunity-calendar-head { gap: 14px; padding: 18px; }
+  .agenda-day { padding: 18px; border-color: var(--detail-rule); }
+  .agenda-day h3 { color: var(--detail-ink); }
+  .agenda-day .opportunity-slot { padding: 12px 14px; }
+  .location-map { height: 300px; }
 }

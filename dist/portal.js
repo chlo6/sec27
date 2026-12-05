@@ -7,12 +7,12 @@ import { publishedStoriesByEvent, storiesView, commonNav } from "./community.js?
 import { evaluateGame, reputationPoints } from "./game.js";
 import { progressView, leaderboardView, progressSnapshot, studentShiftTools, codePanel, assessmentPanel, absencePanel, rulesPanel } from "./game-ui.js?v=13";
 import { installAssistant } from "./assistant.js?v=3";
-import { opportunityCalendarView } from "./opportunity-calendar.js?v=2";
+import { opportunityCalendarView } from "./opportunity-calendar.js?v=3";
 import { PUBLIC_CALENDAR_URL } from "./opportunity-feed.js";
 import { TEST_ACCOUNTS, DEMO_PASSWORD, authenticate, loadSession, startSession, endSession } from "./local-session.js?v=1";
-import { installRoomCamera } from "./room-camera.js?v=1";
+import { installPhotoGaze } from "./photo-gaze.js?v=1";
 import { installOpportunitySwipes } from "./opportunity-swipe.js?v=1";
-import { eventCarousel, installEventCarousel } from "./event-carousel.js?v=1";
+import { eventArtName, eventCarousel, installEventCarousel } from "./event-carousel.js?v=2";
 
 const app = document.querySelector("#app");
 const dialog = document.querySelector("#app-dialog");
@@ -136,38 +136,43 @@ function emptyState(title, copy, icon = "⌕") { return `<div class="empty"><div
 function dateBox(date) { return `<span class="date-box"><strong>${dayNumber(date)}</strong><small>${monthName(date)}</small></span>`; }
 function tagsMarkup(tags = []) { return `<div class="tag-row">${tags.map((tag) => `<span class="tag ${tag.includes("Ending") ? "tag-coral" : ""}">${esc(tag)}</span>`).join("")}</div>`; }
 
-const opportunityArt = {
-  "Environment & Sustainability": "environment",
-  "Education & Tutoring": "education",
-  "Food Banks & Homelessness": "food",
-  "STEM & Technology": "technology",
-  "Animal Welfare": "animals",
-  "Healthcare & Community Wellness": "wellness",
-  "Senior Support": "community",
-  "Community Events": "community",
+const opportunityPhotoSubjects = {
+  garden: "Volunteers planting seedlings in a raised garden bed",
+  math: "A tutor and student working with a ruler on graph paper",
+  pantry: "Two volunteers packing boxes of groceries",
+  tech: "A volunteer showing an older adult how to use a phone",
+  shelter: "A volunteer tying a fabric toy beside a rescue dog",
+  wellness: "A volunteer reviewing a printed resource beside a laptop",
+  creek: "Volunteers collecting litter along a creek bank",
+  books: "A reading buddy and child sharing a picture book",
+  market: "A volunteer handing a bag of produce to a neighbor",
+  repair: "A volunteer and visitor looking at a laptop together",
+  community: "Clipboards, pens, and lanyards at a volunteer check-in station",
 };
 
-function eventCard(event) {
+function opportunityPhoto(event) {
+  return `assets/opportunities/${eventArtName(event, "community")}.webp`;
+}
+function opportunityPhotoAlt(event) {
+  return opportunityPhotoSubjects[eventArtName(event, "community")] || "Community volunteering";
+}
+
+function eventCard(event, index) {
   const saved = savedOpportunities().includes(event.id);
   const spots = futureOpenSpots(event);
   const shifts = futureShifts(event).slice().sort((a,b) => a.start.localeCompare(b.start));
   const next = shifts[0] || event.shifts[0];
-  const art = Object.hasOwn(opportunityArt, event.category) ? opportunityArt[event.category] : "community";
-  return `<article class="volunteer-opportunity board-note">
-    <a class="board-note-link" href="#/event/${encodeURIComponent(event.id)}" aria-label="View shifts for ${esc(event.title)}">
-      <time class="board-note-date" datetime="${esc(event.date)}">${formatDate(event.date)}</time>
-      <div class="board-note-heading">
-        <span class="board-note-print"><img src="./assets/opportunity-desk/${art}.webp" width="120" height="120" alt="" loading="lazy" draggable="false"></span>
-        <div><span class="board-note-category">${esc(event.category)}</span><h2>${esc(event.title)}</h2></div>
-      </div>
-      <dl class="board-note-facts" aria-label="Shift details">
-        <div><dt>Where</dt><dd>${esc(event.location)}${event.locationType === "Hybrid" ? " · Hybrid" : ""}</dd></div>
-        <div><dt>Time</dt><dd>${formatTime(next.start)}–${formatTime(next.end)}${shifts.length > 1 ? ` · +${shifts.length - 1} more` : ""}</dd></div>
-        <div><dt>Who</dt><dd>Grade ${esc(event.minGrade)}+${event.requiredSkills.length ? ` · ${esc(event.requiredSkills.join(", "))}` : ""}</dd></div>
-      </dl>
-      <div class="board-note-footer"><span class="board-note-places${spots ? "" : " is-full"}">${spots ? `${spots} ${spots === 1 ? "opening" : "openings"}` : "Waitlist"}</span><span class="board-note-open">View shifts <span aria-hidden="true">→</span></span></div>
-    </a>
-    <button class="board-note-save" type="button" data-action="save-event" data-event="${esc(event.id)}" aria-label="${saved ? "Unsave" : "Save"} ${esc(event.title)}" aria-pressed="${saved}"><span aria-hidden="true">${saved ? "♥" : "♡"}</span></button>
+  return `<article class="volunteer-opportunity gallery-item">
+    <a class="gallery-photo" data-gaze href="#/event/${encodeURIComponent(event.id)}" aria-label="Open brief for ${esc(event.title)}"><img src="${opportunityPhoto(event)}" alt="${esc(opportunityPhotoAlt(event))}" width="720" height="480" loading="${index < 3 ? "eager" : "lazy"}" decoding="async" draggable="false"></a>
+    <div class="gallery-caption">
+      <span class="gallery-category">${esc(event.category)}</span>
+      <button class="gallery-save" type="button" data-action="save-event" data-event="${esc(event.id)}" aria-label="${saved ? "Unsave" : "Save"} ${esc(event.title)}" aria-pressed="${saved}"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M6.5 4.5h11v15l-5.5-3.8-5.5 3.8z"/></svg></button>
+      <h2>${esc(event.title)}</h2>
+      <p class="gallery-when"><time datetime="${esc(event.date)}">${formatDate(event.date)}</time> · ${formatTime(next.start)}–${formatTime(next.end)}${shifts.length > 1 ? ` · +${shifts.length - 1} more` : ""}</p>
+      <p class="gallery-where">${esc(event.location)}${event.locationType === "Hybrid" ? " · Hybrid" : ""}</p>
+      <p class="gallery-entry">Grade ${esc(event.minGrade)}+${event.requiredSkills.length ? ` · ${esc(event.requiredSkills.join(", "))}` : ""}</p>
+      <span class="gallery-places">${spots ? `${spots} ${spots === 1 ? "opening" : "openings"}` : "Waitlist"}</span>
+    </div>
   </article>`;
 }
 
@@ -270,40 +275,24 @@ function barChart(values, labels) {
   return `<div class="chart" aria-label="Bar chart">${values.map((value,index)=>`<div class="bar-wrap"><strong>${value}</strong><div class="bar" aria-hidden="true" style="height:${value/max*100}%;min-height:0"></div><span>${esc(labels[index])}</span></div>`).join("")}</div>`;
 }
 
-function volunteerRoom() {
-  return `<section class="room-entrance" aria-labelledby="room-title">
-    <header class="room-entrance-heading"><h1 id="room-title">Opportunities</h1>
-      <p>Select the board, calendar, or map to explore shifts.</p></header>
-    <nav class="volunteer-room-scene" aria-label="Volunteer center">
-      <img class="room-scenery" data-room-scenery src="assets/opportunity-desk/volunteer-center.webp" width="1600" height="900"
-        alt="A corkboard of volunteer flyers hangs straight ahead in a school activities room. An open planner and neighborhood map lie on the desk below." draggable="false" fetchpriority="high">
-      <a class="room-hotspot room-board-hotspot" data-room-target="board" href="#/explore/board">
-        <span class="room-object-label">Opportunity board <span aria-hidden="true">↗</span></span></a>
-      <a class="room-hotspot room-calendar-hotspot" data-room-target="desk" href="#/explore/calendar">
-        <span class="room-object-label">Calendar <span aria-hidden="true">↓</span></span></a>
-      <a class="room-hotspot room-map-hotspot" data-room-target="desk" href="#/explore/map">
-        <span class="room-object-label">Map <span aria-hidden="true">↓</span></span></a>
-    </nav>
-  </section>`;
-}
-
-function deskNavigation(view) {
-  const stations = [
-    ["grid", "Board", "#/explore/board", "pinboard"],
-    ["calendar", "Calendar", "#/explore/calendar", "calendar"],
-    ["map", "Map", "#/explore/map", "map"],
+function photoNavigation(view) {
+  const destinations = [
+    ["grid", "Opportunities", "#/explore", "community", "Browse individual volunteer opportunity photos"],
+    ["calendar", "Calendar", "#/explore/calendar", "calendar", "Open the opportunity calendar"],
+    ["map", "Map", "#/explore/map", "map", "Open the opportunity map"],
   ];
-  return `<nav class="desk-navigation" data-opportunity-views aria-label="Opportunity views">
-    ${stations.map(([key, label, href, art]) => `<a class="desk-station" href="${href}" ${view === key ? 'aria-current="page"' : ''}>
-      <img class="desk-object" src="assets/opportunity-desk/nav-${art}.webp" alt="" draggable="false" width="112" height="76">
-      <span>${label}</span></a>`).join("")}
+  return `<nav class="photo-navigation" aria-label="Explore by image">
+    ${destinations.filter(([key]) => key !== view).map(([, label, href, photo, action]) => `<figure>
+      <a href="${href}" data-gaze aria-label="${action}">
+        <img src="assets/opportunities/${photo}.webp" alt="" width="260" height="150" draggable="false">
+      </a><figcaption>${label}</figcaption></figure>`).join("")}
   </nav>`;
 }
 
 function exploreView() {
   const {id,subId}=routeInfo();
-  if (!id) return volunteerRoom();
   const view=["calendar","map"].includes(id)?id:"grid";
+  ui.lastExplore = view === "grid" ? "#/explore" : view === "calendar" && /^\d{4}-\d{2}$/.test(subId || "") ? `#/explore/calendar/${subId}` : `#/explore/${view}`;
   const filterCount = [ui.category, ui.location, ui.availability, ui.dateRange].filter(value => value !== "all").length;
   const student = studentUser();
   const saved = new Set(savedOpportunities());
@@ -329,11 +318,10 @@ function exploreView() {
   if (ui.sort==="date") events.sort((a,b)=>a.date.localeCompare(b.date));
   if (ui.sort==="spots") events.sort((a,b)=>futureOpenSpots(b)-futureOpenSpots(a));
   if (ui.sort==="relevance") { const scoreMap=new Map(recommendedEvents(student,99).map((item)=>[item.event.id,item.score])); events.sort((a,b)=>(scoreMap.get(b.id)||0)-(scoreMap.get(a.id)||0)); }
-  return `<div class="opportunity-desk" data-desk-view="${view}">
-    <header class="desk-header"><div class="room-station-heading">
-      <a class="room-return" href="#/explore"><span aria-hidden="true">←</span> Volunteer center</a>
-      <h1>${view === "grid" ? "Opportunity board" : "Planner desk"}</h1></div>${deskNavigation(view)}</header>
-    <p class="desk-swipe-hint">Swipe to change views</p>
+  const heading = {grid: "Opportunities", calendar: "Opportunity calendar", map: "Opportunity map"}[view];
+  const description = {grid: "Select a photo to read the volunteer brief.", calendar: "Choose a shift to see the volunteer brief.", map: "Explore shifts by location, including online opportunities."}[view];
+  return `<div class="opportunity-workspace" data-opportunity-view="${view}">
+    <header class="opportunity-workspace-head"><div><h1>${heading}</h1><p>${description}</p></div>${photoNavigation(view)}</header>
     <section class="opportunity-controls" aria-label="Search and filter opportunities">
     <div class="opportunity-search" role="search" aria-label="Opportunities"><label class="sr-only" for="search">Search opportunities</label>
       <input type="search" form="opportunity-filters" id="search" name="search" value="${esc(ui.search)}" placeholder="Search opportunities">
@@ -342,13 +330,12 @@ function exploreView() {
       <summary>Filters & sort${filterCount ? ` (${filterCount})` : ""}</summary>
       <form id="opportunity-filters" class="filter-bar" data-form="filters"><div class="field"><label for="category">Category</label><select id="category" name="category"><option value="all">All categories</option>${CATEGORIES.map((category)=>`<option ${ui.category===category?"selected":""}>${esc(category)}</option>`).join("")}</select></div><div class="field"><label for="location">Location</label><select id="location" name="location"><option value="all">Any location</option><option value="in person" ${ui.location==="in person"?"selected":""}>In person</option><option value="virtual" ${ui.location==="virtual"?"selected":""}>Virtual / hybrid</option></select></div><div class="field"><label for="availability">Shifts</label><select id="availability" name="availability"><option value="all">All shifts</option><option value="open" ${ui.availability==="open"?"selected":""}>Open shifts only</option><option value="match" ${ui.availability==="match"?"selected":""}>Matches my profile</option></select></div><div class="field"><label for="date-range">When</label><select id="date-range" name="dateRange"><option value="all">All upcoming dates</option><option value="week" ${ui.dateRange==="week"?"selected":""}>Next seven days</option></select></div><div class="field"><label for="sort">Sort</label><select id="sort" name="sort"><option value="relevance" ${ui.sort==="relevance"?"selected":""}>Relevance</option><option value="newest" ${ui.sort==="newest"?"selected":""}>Newly posted</option><option value="date" ${ui.sort==="date"?"selected":""}>Date</option><option value="spots" ${ui.sort==="spots"?"selected":""}>Most open spots</option></select></div><button class="button button-primary" type="submit">Apply</button></form></details>
     </section>
-    <section class="desk-results" aria-label="Opportunity results">
+    <section class="photo-results" aria-label="Opportunity results">
     <div class="card-head"><h2>${events.length} fictional ${events.length === 1 ? "opportunity" : "opportunities"}${view === "calendar" ? " across all dates" : ""}</h2><button class="button button-light" type="button" data-action="filter-saved-opportunities" aria-pressed="${ui.savedOnly}">Saved only</button></div>
-    ${view==="calendar" ? opportunityCalendarView(events,state.clock,subId,calendarFilters) : view==="map" ? mapView(events) : events.length ? `<div class="event-grid opportunity-board">${events.map(eventCard).join("")}</div>` : emptyState(ui.savedOnly ? "No saved matches" : "No matching opportunities", "Change your filters.")}</section>
-    ${view==="grid" ? eventCarousel(state.events, state.clock, {allLink:false}) : ""}</div>`;
+    ${view==="calendar" ? opportunityCalendarView(events,state.clock,subId,calendarFilters) : view==="map" ? mapView(events,calendarFilters) : events.length ? `<div class="event-grid opportunity-board">${events.map(eventCard).join("")}</div>` : emptyState(ui.savedOnly ? "No saved matches" : "No matching opportunities", "Change your filters.")}</section></div>`;
 }
 
-function mapView(events) {
+function mapView(events, {openOnly = false, allowedShiftIds} = {}) {
   if (!events.length) return emptyState("No matching locations", "Change your filters.");
   const plotted = new Map();
   const pinByEvent = new Map();
@@ -365,9 +352,17 @@ function mapView(events) {
   const eventHref = event => `#/event/${esc(encodeURIComponent(event.id))}`;
   const entry = event => {
     const number = pinByEvent.get(event.id);
-    return `<li><a class="map-directory-link" href="${eventHref(event)}">
-      ${number ? `<span class="map-key-mark" aria-label="Map pin ${number}">${number}</span>` : '<span class="map-key-mark unplotted" aria-hidden="true">·</span>'}
-      <span><strong>${esc(event.title)}</strong><small>${esc(event.location)} · ${esc(formatShortDate(event.date))}</small></span></a></li>`;
+    const shift = futureShifts(event)
+      .filter(shift => (!openOnly || shift.capacity > shift.filled) &&
+        (!allowedShiftIds || allowedShiftIds.has(`${event.id}/${shift.id}`)))
+      .sort((a, b) => a.start.localeCompare(b.start))[0];
+    const spots = shift ? Math.max(0, shift.capacity - shift.filled) : 0;
+    const date = esc(formatShortDate(event.date));
+    return `<li class="map-directory-entry">
+      <a class="map-directory-photo" data-gaze href="${eventHref(event)}" aria-label="Open brief for ${esc(event.title)}"><img src="${esc(opportunityPhoto(event))}" alt="" loading="lazy" width="64" height="64">
+        ${number ? `<span class="map-key-mark" aria-label="Map pin ${number}">${number}</span>` : ""}</a>
+      <span class="map-entry-copy"><strong>${esc(event.title)}</strong><small>${esc(event.location)} · ${esc(event.locationType)}</small>
+        <small>${date}${shift ? ` · ${esc(formatTime(shift.start))} · ${spots ? `${spots} ${spots === 1 ? "spot" : "spots"} left` : "Waitlist"}` : ""}</small></span></li>`;
   };
   const pins = [...plotted.values()].map(({x, y, number, events: group}) => {
     const target = `map-pin-${number}`;
@@ -381,9 +376,9 @@ function mapView(events) {
   }).join("");
   const online = events.filter(event => event.locationType?.toLowerCase() === "virtual");
   const local = events.filter(event => event.locationType?.toLowerCase() !== "virtual");
-  return `<section class="folded-map-sheet" aria-label="Map of opportunities">
-    ${pins ? `<div class="location-map" role="group" aria-label="Illustrated opportunity pins">
-      <p class="map-cartouche">Fictional locations · approximate positions</p>${pins}</div>` : ""}
+  return `<section class="opportunity-map-view" aria-label="Map of opportunities">
+    ${pins ? `<div class="location-map" role="group" aria-label="Opportunity locations">
+      <p class="map-caption">Fictional locations · approximate positions</p>${pins}</div>` : ""}
     <div class="map-directory">
       ${local.length ? `<section><h2>Location guide</h2><ul>${local.map(entry).join("")}</ul></section>` : ""}
       ${online.length ? `<section><h2>Online opportunities</h2><ul>${online.map(entry).join("")}</ul></section>` : ""}
@@ -400,25 +395,26 @@ function eventDetailView(eventId) {
   const stories = publishedStoriesByEvent(state.stories).get(event.id) ?? [];
   const canManage=(state.role==="organizer"&&event.orgId===currentUser().id)||state.role==="admin";
   const consentRequired = !student.birthDate || `${Number(student.birthDate.slice(0,4)) + 18}${student.birthDate.slice(4)}` > event.date;
-  return `${pageHead(esc(event.title), `${esc(event.organization)} · ${event.verifiedOrganizer?"Verified nonprofit":"Verification pending"} · Fictional`, `<button class="button button-light" data-action="save-event" data-event="${event.id}" aria-pressed="${saved}">${saved?"♥ Saved":"♡ Save"}</button>${canManage?`<a class="button button-primary" href="#/events/edit/${event.id}">Edit event</a>`:""}`)}
+  return `<div class="opportunity-brief"><button class="brief-back" type="button" data-action="back-to-opportunities"><span aria-hidden="true">←</span> Back to browsing</button>
+    ${pageHead(esc(event.title), `${esc(event.organization)} · ${event.verifiedOrganizer?"Verified nonprofit":"Verification pending"} · Fictional`, `<button class="button button-light" data-action="save-event" data-event="${event.id}" aria-pressed="${saved}">${saved?"♥ Saved":"♡ Save"}</button>${canManage?`<a class="button button-primary" href="#/events/edit/${event.id}">Edit event</a>`:""}`)}
     <div class="detail-layout"><div class="grid">
-      <article class="card detail-hero"><p class="detail-lede">${esc(event.description)}</p><div class="info-strip">
+      <article class="card detail-hero photo-brief-lede"><img class="brief-photo" src="${opportunityPhoto(event)}" alt="${esc(opportunityPhotoAlt(event))}" width="640" height="400"><div><h2>Volunteer brief</h2><p class="detail-lede">${esc(event.description)}</p></div><div class="info-strip">
         <div class="info-item"><span>Date</span><strong>${formatDate(event.date)}</strong></div>
         <div class="info-item"><span>Location</span><strong>${esc(event.location)} · ${esc(event.locationType)}</strong></div>
         <div class="info-item"><span>Eligibility</span><strong>Grade ${event.minGrade}+${event.requiredSkills.length?` · ${esc(event.requiredSkills.join(", "))}`:""}</strong></div></div></article>
-      <article class="card"><div class="card-head"><h2>Shifts</h2>${event.status!=="active"?statusPill(event.status):""}</div>
-        ${event.shifts.map(shift=>shiftMarkup(event,shift)).join("")}
-        ${state.role==="student" && match?.reasons.length?`<details class="faq"><summary>Why this matches</summary><ul>${match.reasons.map(reason=>`<li>${esc(reason)}</li>`).join("")}</ul></details>`:""}</article>
       <article class="card"><h2>What you’ll do</h2><ul class="feature-list">${event.responsibilities.map(item=>`<li>${esc(item)}</li>`).join("")}</ul>
         <div class="grid grid-2"><div><span class="field-label">Bring</span><p>${esc(event.whatToBring)}</p></div><div><span class="field-label">Getting there</span><p>${esc(event.address)}<br>${esc(event.parking)}</p></div>
         <div><span class="field-label">Languages</span><p>${esc((event.languages||["English"]).join(", "))}</p></div></div></article>
+      <article class="card"><div class="card-head"><h2>Shifts</h2>${event.status!=="active"?statusPill(event.status):""}</div>
+        ${event.shifts.map(shift=>shiftMarkup(event,shift)).join("")}
+        ${state.role==="student" && match?.reasons.length?`<details class="faq"><summary>Why this matches</summary><ul>${match.reasons.map(reason=>`<li>${esc(reason)}</li>`).join("")}</ul></details>`:""}</article>
       ${stories.map(story => `<article class="card"><div class="card-head"><div><h2>${esc(story.title)}</h2><p>${esc(story.publisher)} · ${esc(story.locality)} · Fictional community story</p></div></div><p>${esc(story.summary)}</p></article>`).join("")}
       <article class="card"><h2>Public Q&A</h2><div class="list">${messages.map(message=>`<div class="list-row"><span class="mini-avatar" aria-hidden="true">${esc(message.author.split(" ").map(part=>part[0]).join("").slice(0,2))}</span><div class="list-copy"><strong>${esc(message.author)} · ${esc(message.authorRole)}</strong><span>${esc(message.body)}</span></div><div class="list-side">${esc(message.time)}</div></div>`).join("")}</div>
         ${state.role!=="counselor"?`<form class="form-grid" style="margin-top:15px" data-form="message"><input type="hidden" name="eventId" value="${event.id}"><div class="field"><label for="message-body">Your question</label><input id="message-body" name="body" required maxlength="240"></div><div style="align-self:end"><button class="button button-primary" type="submit">Post publicly</button></div></form>`:""}</article>
     </div><aside class="card sticky-card"><h2>Registration</h2>
       ${state.role==="student" && consentRequired?`<div class="alert ${student.guardianConsent?"alert-success":"alert-warning"}"><span aria-hidden="true">${student.guardianConsent?"✓":"!"}</span><div><strong>Guardian consent ${student.guardianConsent?"on file":"required"}</strong><p>${student.guardianConsent?"Demo status.":'<a href="#/profile">Set demo consent in your profile.</a>'}</p></div></div>`:""}
       <details class="faq"><summary>Registration rules</summary><p>Under 18s need guardian consent. Shifts must meet grade and skill requirements and fit your calendar. When someone cancels, the next eligible volunteer gets an offer to accept.</p><p>For approved attendance, only admins and the event organizer can see emergency contacts.</p></details>
-      <button class="button button-danger" type="button" data-action="report-concern" data-event="${event.id}" style="width:100%">Report a concern</button></aside></div>`;
+      <button class="button button-danger" type="button" data-action="report-concern" data-event="${event.id}" style="width:100%">Report a concern</button></aside></div></div>`;
 }
 
 function shiftBriefView(eventId, shiftId) {
@@ -682,7 +678,7 @@ function render() {
   let content="",title="Dashboard";
   const views={ progress:()=>progressView(state,currentUser().id),leaderboard:()=>leaderboardView(state,currentUser().id),stories:()=>storiesView(state), dashboard:()=>dashboardView(), explore:()=>exploreView(), event:()=>subId && state.role === "student" ? shiftBriefView(id, subId) : eventDetailView(id), calendar:()=>calendarView(), hours:()=>hoursView(), portfolio:()=>portfolioView(), profile:()=>profileView(), events:()=>eventsView(id,subId), approvals:()=>approvalsView(), roster:()=>rosterView(id), communications:()=>communicationsView(), notifications:()=>notificationsView(), reports:()=>reportsView(), people:()=>peopleView(), safety:()=>safetyView(), activity:()=>activityView(), students:()=>studentsView(), help:()=>helpView(), about:()=>aboutView() };
   const names={progress:"Progress",leaderboard:"School leaderboard",stories:"Community stories",dashboard:"Dashboard",explore:"Opportunities",event:"Event details",calendar:"Calendar",hours:"Hours",portfolio:"Portfolio",profile:"Profile",events:"Events",approvals:"Approvals",roster:"Roster",communications:"Announcements",notifications:"Notifications",reports:"Reports",people:"People",safety:"Safety",activity:"Audit history",students:"Student hours",help:"Help",about:"About"};
-  try { content=(views[safeRoute]||views.dashboard)(); title=safeRoute==="explore" ? (id ? ({calendar:"Opportunities calendar",map:"Opportunity map"}[id] || "Opportunity board") : "Volunteer center · Opportunities") : names[safeRoute]||"Dashboard"; }
+  try { content=(views[safeRoute]||views.dashboard)(); title=safeRoute==="explore" ? ({calendar:"Opportunity calendar",map:"Opportunity map"}[id] || "Opportunities") : names[safeRoute]||"Dashboard"; }
   catch(error) { console.error(error); content=`${pageHead("This page couldn’t load.")}<a class="button button-primary" href="#/dashboard">Return to dashboard</a>`; title="Error"; }
   app.innerHTML=shell(content,safeRoute); document.title=`${title} | CivicShift`;
 }
@@ -775,6 +771,7 @@ document.addEventListener("click",(event)=>{
   if(action==="toggle-dark") { state.settings.dark=!state.settings.dark; saveState(); render(); }
   if(action==="copy-opportunity-calendar") { copyOpportunityCalendar(); return; }
   if(action==="notification-filter") { ui.notificationFilter=target.dataset.filter; render(); }
+  if (action === "back-to-opportunities") location.hash = ui.lastExplore || "#/explore";
   if (action === "filter-saved-opportunities") {
     ui.savedOnly = !ui.savedOnly;
     render();
@@ -931,14 +928,33 @@ document.addEventListener("keydown",event=>{
   if(opened){opened.open=false;opened.querySelector("summary")?.focus();}
 });
 document.addEventListener("click",event=>{document.querySelectorAll(".portal-menu[open], .alerts-menu[open]").forEach(menu=>{if(!menu.contains(event.target))menu.open=false;});});
-window.addEventListener("hashchange",()=>{render();document.querySelector("#workspace")?.focus({preventScroll:true});window.scrollTo({top:0,behavior:"instant"});});
+let browsePosition = null;
+window.addEventListener("hashchange", event => {
+  const previous = new URL(event.oldURL).hash;
+  const next = location.hash;
+  if (/^#\/explore(?:\/|$)/.test(previous) && /^#\/event\//.test(next)) {
+    const choices = [...app.querySelectorAll("a[href]")].filter(link => link.hash === next);
+    browsePosition = {hash: previous, brief: next, y: window.scrollY,
+      index: Math.max(0, choices.indexOf(document.activeElement))};
+  }
+  render();
+  if (browsePosition?.hash === next && browsePosition.brief === previous) {
+    const choices = [...app.querySelectorAll("a[href]")].filter(link => link.hash === previous);
+    (choices[browsePosition.index] || document.querySelector("#workspace"))?.focus({preventScroll:true});
+    window.scrollTo({top:browsePosition.y, behavior:"instant"});
+    browsePosition = null;
+  } else {
+    document.querySelector("#workspace")?.focus({preventScroll:true});
+    window.scrollTo({top:0, behavior:"instant"});
+  }
+});
 window.addEventListener("storage",event=>{if(event.key===STORAGE_KEY){state=loadState();render();}});
 installAssistant({getState:()=>{applySession();return state;},runAction:runDomainAction});
 installEventCarousel();
-installRoomCamera();
+installPhotoGaze();
 installOpportunitySwipes({
-  getView:()=>{if(!session||routeInfo().route!=="explore")return null;const id=routeInfo().id;return !id ? null : id==="calendar"||id==="map"?id:"cards";},
-  navigate:view=>{location.hash=view==="cards"?"#/explore/board":`#/explore/${view}`;}
+  getView:()=>{if(!session||routeInfo().route!=="explore")return null;const id=routeInfo().id;return id==="calendar"||id==="map"?id:"cards";},
+  navigate:view=>{location.hash=view==="cards"?"#/explore":`#/explore/${view}`;}
 });
 if(!location.hash)history.replaceState(null,"",session?"#/dashboard":"#/login");
 saveState();render();

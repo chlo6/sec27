@@ -23,14 +23,20 @@ const CATEGORY_ART = {
   "STEM & Technology": "tech",
   "Animal Welfare": "shelter",
   "Healthcare & Community Wellness": "wellness",
+  "Senior Support": "tech",
 };
 
 const esc = (value = "") => String(value).replace(/[&<>'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[c]);
 const shortDate = (date) => new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" }).format(new Date(`${date}T12:00:00`));
 const time = (t) => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(new Date(`2026-01-01T${t}:00`));
 
+export function eventArtName(event, fallback = "garden") {
+  if (Object.hasOwn(EVENT_ART, event.id)) return EVENT_ART[event.id];
+  return Object.hasOwn(CATEGORY_ART, event.category) ? CATEGORY_ART[event.category] : fallback;
+}
+
 export function eventArt(event) {
-  return `images/events/${EVENT_ART[event.id] || CATEGORY_ART[event.category] || "garden"}.svg`;
+  return `images/events/${eventArtName(event)}.svg`;
 }
 
 /** Active events with at least one shift starting at or after the demo clock, soonest first. */

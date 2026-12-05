@@ -4,8 +4,6 @@
   --paper: #fff;
   --soft: #5e625f;
   --line: #dcded8;
-  --blue: #3158cb;
-  --blue-button: #3158cb;
   --blue-soft: #edf1fb;
   --radius: 3px;
   --card-padding: clamp(22px, 4vw, 26px);
@@ -20,7 +18,7 @@ body.dark { --cream:#151615; --paper:#1e201e; --soft:#b9bdb7; --line:#3b3e39; --
 h1,h2,h3 { text-wrap:balance; }
 .button { border-radius:3px; min-height:44px; font-size:13px; font-weight:600; padding:0 19px; box-shadow:none; }
 .button:hover { transform:none; }
-.button-primary:hover { background:#2444ac; color:#fff; }
+.button-primary:hover { background:color-mix(in srgb, var(--blue-button) 86%, #000); color:#fff; }
 .card { border-radius:3px; box-shadow:none; padding:var(--card-padding); }
 .card-head h2,.card-head h3 { font-size:18px; }
 .card-head p { font-size:13px; }

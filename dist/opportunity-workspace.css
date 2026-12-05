@@ -136,7 +136,6 @@ body.dark .opportunity-view-tabs { border-color: #435d82; }
 .gallery-item { min-width: 0; }
 .gallery-item a {
   --gallery-border: #d9e3f4;
-  --gallery-fill: #344a78;
   --gallery-hover-transition: .3s cubic-bezier(.25, .65, .35, 1);
   display: grid;
   height: 100%;
@@ -175,7 +174,7 @@ body.dark .opportunity-view-tabs { border-color: #435d82; }
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--gallery-fill);
+  background: var(--blue-button);
   clip-path: circle(0% at 50% 50%);
   pointer-events: none;
   transition: clip-path var(--gallery-hover-transition);
@@ -208,7 +207,7 @@ body.dark .opportunity-view-tabs { border-color: #435d82; }
 .gallery-open-indicator svg:last-child { transform: translateX(-24px); }
 body.dark .gallery-item a { --gallery-border: #34425c; }
 .gallery-item a:is(:hover, :focus-visible) {
-  border-color: var(--gallery-fill);
+  border-color: var(--blue-button);
   box-shadow: 0 5px 16px #18345b18;
   text-decoration: none;
 }

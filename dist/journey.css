@@ -1,13 +1,12 @@
 /* A single service note, with the next action and its place in the journey. */
 .journey-page {
-  --journey-accent: #344fae;
+  --journey-accent: var(--blue);
   --journey-fold: #e5e5db;
   max-width: 64rem;
   margin-inline: auto;
   color: var(--ink);
 }
 body.dark .journey-page {
-  --journey-accent: #a6bbff;
   --journey-fold: #3b3e35;
 }
 .journey-greeting { margin-bottom: clamp(.9rem, 2vw, 1.6rem); }
@@ -507,10 +506,9 @@ body.dark .journey-page {
 .shift-brief {
   max-width: 48rem;
   margin-inline: auto;
-  --journey-accent: #344fae;
+  --journey-accent: var(--blue);
   overflow-wrap: anywhere;
 }
-body.dark .shift-brief { --journey-accent: #a6bbff; }
 .journey-back {
   display: inline-flex;
   align-items: center;

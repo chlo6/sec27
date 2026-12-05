@@ -5,8 +5,9 @@
   --cream: #f7f7f8;
   --paper: #ffffff;
   --white: #ffffff;
-  --blue: #3157e5;
-  --blue-button: #3157e5;
+  --primary-blue: #2D3F66;
+  --blue: var(--primary-blue);
+  --blue-button: var(--primary-blue);
   --blue-dark: #2345c5;
   --blue-soft: #eef2ff;
   /* Legacy semantic tokens retain meaning through labels and icons. */
@@ -132,7 +133,7 @@ body.dark .button-dark,body.dark .tabs button.active,body.dark .view-toggle butt
 .save.saved { color:white;background:var(--blue-button); }
 .info-item { background:var(--paper); }
 .achievement .medal { color:var(--blue);background:var(--blue-soft); }
-.donut { background:conic-gradient(#3157e5 0 42%,#141414 42% 67%,#a3a3aa 67% 82%,#c5d2ff 82%); }
+.donut { background:conic-gradient(var(--primary-blue) 0 42%,#141414 42% 67%,#a3a3aa 67% 82%,#c5d2ff 82%); }
 body.dark .event-art,body.dark .event-card:nth-child(3n) .event-art { background:linear-gradient(135deg,#222225,#333338); }
 body.dark .event-card:nth-child(3n+2) .event-art { background:linear-gradient(135deg,#19223b,#263b70); }
 body.dark .map { background-color:#27272b; }

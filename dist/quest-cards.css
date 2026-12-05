@@ -14,27 +14,35 @@
 
 .quest,
 .compact .quest {
-  --badge-ink: #294c83;
-  --badge-tint: #eaf0fa;
   display: block;
   padding: 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--badge-border);
   border-radius: 8px;
   background: var(--paper);
-  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  transition: transform .16s ease, border-color .16s ease, background-color .16s ease;
 }
 
-.quest.badge-ready-to-help { --badge-ink: #2d6857; --badge-tint: #e8f4ef; }
-.quest.badge-cause-explorer { --badge-ink: #645184; --badge-tint: #f0ecf7; }
-.quest.badge-service-milestone { --badge-ink: #805510; --badge-tint: #faf0da; }
+.quest-list {
+  --badge-border: #d8e1f3;
+  --badge-track: #dce5f8;
+}
 
-.quest.earned { border-color: var(--line); background: var(--paper); }
-.quest[open] {
+body.dark .quest-list {
+  --badge-border: #3e5074;
+  --badge-track: #354465;
+}
+
+.quest.earned,
+body.dark .quest.earned {
+  border-color: var(--badge-border);
+  background: var(--blue-soft);
+}
+.quest[open],
+body.dark .quest[open] {
   position: relative;
   z-index: 1;
-  transform: scale(1.015);
-  border-color: var(--badge-ink);
-  box-shadow: 0 5px 14px rgba(0, 0, 0, .08);
+  transform: scale(1.012);
+  border-color: var(--blue);
 }
 
 .quest-summary {
@@ -42,37 +50,37 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  padding: 12px;
-  min-height: 76px;
+  padding: 14px;
+  min-height: 84px;
   cursor: pointer;
   list-style: none;
 }
 .quest-summary::-webkit-details-marker { display: none; }
 .quest-title { display: block; color: var(--ink); font-size: .9375rem; font-weight: 800; overflow-wrap: anywhere; }
 .quest-status { display: block; color: var(--soft); font-size: .8125rem; font-variant-numeric: tabular-nums; }
-.quest.earned .quest-status { color: var(--badge-ink); font-weight: 750; }
+.quest.earned .quest-status { color: var(--blue); font-weight: 750; }
 
 .quest .quest-mark {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  color: var(--badge-ink);
-  background: var(--badge-tint);
+  border: 1px solid var(--badge-border);
+  border-radius: 50%;
+  color: var(--blue);
+  background: var(--blue-soft);
 }
 .quest .quest-mark svg { width: 24px; height: 24px; }
-.quest.earned .quest-mark { color: var(--badge-tint); background: var(--badge-ink); border-color: var(--badge-ink); }
+.quest.earned .quest-mark { color: #fff; background: var(--blue-button); border-color: var(--blue-button); }
 .quest-chevron { width: 8px; height: 8px; border: solid var(--soft); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-right: 3px; }
 .quest[open] .quest-chevron { transform: rotate(225deg); }
-.quest-meter { display: block; max-width: 11rem; height: 3px; margin-top: 7px; border-radius: 4px; background: var(--line); }
-.quest-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--badge-ink); }
+.quest-meter { display: block; max-width: 11rem; height: 3px; margin-top: 7px; border-radius: 4px; background: var(--badge-track); }
+.quest-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--blue); }
 
 .quest .quest-description {
-  margin: 0 12px 0 68px;
-  padding: 8px 0 12px;
-  border-top: 1px solid var(--line);
+  margin: 0 14px;
+  padding: 10px 0 14px;
+  border-top: 1px solid var(--badge-border);
   color: var(--soft);
   font-size: .875rem;
   line-height: 1.5;
@@ -81,14 +89,8 @@
 .quest[open] .quest-description { display: block; }
 .quest-list.compact { grid-template-columns: minmax(0, 1fr); }
 
-body.dark .quest { --badge-ink: #b4cbfa; --badge-tint: #252f44; background: var(--paper); }
-body.dark .quest.badge-ready-to-help { --badge-ink: #a5d7c5; --badge-tint: #243832; }
-body.dark .quest.badge-cause-explorer { --badge-ink: #dbcaef; --badge-tint: #352e41; }
-body.dark .quest.badge-service-milestone { --badge-ink: #efd495; --badge-tint: #3b3221; }
-body.dark .quest[open] { border-color: var(--badge-ink); }
-
-.card.school-goal,
-.card.progress-record { padding: 18px clamp(16px, 3vw, 24px); }
+.card.school-goal { padding: 18px clamp(16px, 3vw, 24px); }
+.card.progress-record { padding: 24px clamp(20px, 3vw, 30px); }
 .team-goal-heading { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px 16px; }
 .team-goal-heading h2,
 .progress-record h2 { margin: 0 0 6px; }
@@ -106,6 +108,37 @@ body.dark .quest[open] { border-color: var(--badge-ink); }
 .school-goal .progress { margin: 0; }
 .game-section.progress-record { margin-top: 14px; }
 .progress-record .game-empty { padding: 0; margin: 0; font-size: .875rem; }
+.progress-record > :last-child { margin-bottom: 0; }
+
+.card.scoring-rules { margin-top: 14px; padding: 0; }
+.scoring-rules > summary {
+  padding: 18px clamp(20px, 3vw, 30px);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.scoring-rules[open] > summary { border-bottom: 1px solid var(--line); }
+.scoring-rules > p {
+  margin: 12px clamp(20px, 3vw, 30px);
+  font-size: .875rem;
+}
+.scoring-rules > p:last-child { margin-bottom: 22px; }
+.scoring-rules .point-rules {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 10px;
+  margin: 14px clamp(20px, 3vw, 30px);
+}
+.scoring-rules .point-rules > div {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--blue-soft);
+}
+.scoring-rules .point-rules strong { color: var(--blue); font-size: 1.125rem; }
+.scoring-rules .point-rules span { margin-top: 3px; font-size: .875rem; }
+
+@media (min-width: 1080px) {
+  .game-progress-layout .quest-list:not(.compact) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 
 @media (max-width: 700px) {
   .quest-list, .game-progress-layout .quest-list { grid-template-columns: minmax(0, 1fr); }
@@ -113,5 +146,5 @@ body.dark .quest[open] { border-color: var(--badge-ink); }
 
 @media (prefers-reduced-motion: reduce) {
   .quest { transition: none; }
-  .quest[open] { transform: none; }
+  .quest[open], body.dark .quest[open] { transform: none; }
 }

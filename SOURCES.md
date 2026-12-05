@@ -10,7 +10,7 @@ The competition document informed the project's focus on accessibility, responsi
 
 - CivicShift logo mark: original inline SVG created for this project.
 - Dashboard, calendar, icons, and paper surfaces use original HTML, CSS, and SVG created for this project.
-- The opportunity office uses documentary photographs of volunteer activities, a San Francisco skyline photograph, photographed cork and plywood, and cutouts of a real desk calendar and folded map. The photographs illustrate fictional listings. Original CSS assembles the scene, and the neighborhood map uses an original schematic street plan. Photographer names, source links, edits, and licenses accompany the [published photo credits](https://chlo6.github.io/sec27/photo-credits.html). The [credits page source](dist/photo-credits.html) and images are bundled with the site.
+- The opportunity board uses a photograph of cork, cutouts of a spiral calendar and folded road map, and documentary photographs of volunteer activities. The volunteer photographs illustrate fictional listings. The board layout uses original CSS. The interactive neighborhood map uses an original schematic street plan. Photographer names, source links, edits, and licenses appear in the [published photo credits](https://chlo6.github.io/sec27/photo-credits.html). The [credits page source](dist/photo-credits.html) and images are bundled with the site.
 - Minimal quest-board paper surfaces, folded corners, and cause stamps: original CSS and inline SVG created for this project. Personal quest marks use original styling and standard text symbols.
 
 ## Typography

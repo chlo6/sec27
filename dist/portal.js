@@ -10,8 +10,8 @@ import { installAssistant } from "./assistant.js?v=3";
 import { opportunityCalendarView } from "./opportunity-calendar.js?v=3";
 import { PUBLIC_CALENDAR_URL } from "./opportunity-feed.js";
 import { TEST_ACCOUNTS, DEMO_PASSWORD, authenticate, loadSession, startSession, endSession } from "./local-session.js?v=1";
-import { installPhotoGaze } from "./photo-gaze.js?v=2";
-import { boardPage, boardRoute, officeScene } from "./opportunity-office.js?v=2";
+import { installPhotoGaze } from "./photo-gaze.js?v=3";
+import { officeScene } from "./opportunity-office.js?v=3";
 import { installOpportunitySwipes } from "./opportunity-swipe.js?v=1";
 import { eventArtName, eventCarousel, installEventCarousel } from "./event-carousel.js?v=2";
 
@@ -268,7 +268,7 @@ function barChart(values, labels) {
 
 function photoNavigation(view) {
   const destinations = [
-    ["grid", "Bulletin board", boardRoute(ui.boardPage || 1), "community", 800, 540, "Return to the opportunity bulletin board"],
+    ["grid", "Bulletin board", "#/explore", "community", 800, 540, "Return to the opportunity bulletin board"],
     ["calendar", "Calendar", "#/explore/calendar", "calendar", 778, 640, "Open the opportunity calendar"],
     ["map", "Map", "#/explore/map", "map", 840, 426, "Open the opportunity map"],
   ];
@@ -278,11 +278,6 @@ function photoNavigation(view) {
         <img src="assets/opportunities/originals/${photo}.webp" alt="" width="${width}" height="${height}" draggable="false">
       </a>${key === "grid" ? `<figcaption>${label}</figcaption>` : ""}</figure>`).join("")}
   </nav>`;
-}
-
-function resetBoardPage() {
-  ui.boardPage = 1;
-  if (routeInfo().route === "explore" && routeInfo().id === "board") history.replaceState(null, "", boardRoute(1));
 }
 
 function exploreView() {
@@ -313,17 +308,14 @@ function exploreView() {
   if (ui.sort==="date") events.sort((a,b)=>a.date.localeCompare(b.date));
   if (ui.sort==="spots") events.sort((a,b)=>futureOpenSpots(b)-futureOpenSpots(a));
   if (ui.sort==="relevance") { const scoreMap=new Map(recommendedEvents(student,99).map((item)=>[item.event.id,item.score])); events.sort((a,b)=>(scoreMap.get(b.id)||0)-(scoreMap.get(a.id)||0)); }
-  const board = view === "grid" ? boardPage(events, id === "board" ? subId : 1) : null;
-  if (board) {
-    ui.boardPage = board.page;
-    if (id === "board" && subId && subId !== String(board.page)) history.replaceState(null, "", boardRoute(board.page));
-  }
+  const board = view === "grid";
+  if (id === "board") history.replaceState(null, "", "#/explore");
   ui.lastExplore = location.hash || "#/explore";
   const savedToggle = `<button class="button button-light" type="button" data-action="filter-saved-opportunities" aria-pressed="${ui.savedOnly}">Saved only</button>`;
   const heading = {grid: "Opportunities", calendar: "Opportunity calendar", map: "Opportunity map"}[view];
-  const description = {grid: "Choose a photo for shift details, or explore the desk.", calendar: "Choose a shift to see the volunteer brief.", map: "Explore shifts by location, including online opportunities."}[view];
+  const description = {calendar: "Choose a shift to see the volunteer brief.", map: "Explore shifts by location, including online opportunities."}[view];
   return `<div class="opportunity-workspace" data-opportunity-view="${view}">
-    <header class="opportunity-workspace-head"><div><h1>${heading}</h1><p>${description}</p></div>${board ? "" : photoNavigation(view)}</header>
+    <header class="opportunity-workspace-head"><div><h1>${heading}</h1>${description ? `<p>${description}</p>` : ""}</div>${board ? "" : photoNavigation(view)}</header>
     <section class="opportunity-controls" aria-label="Search and filter opportunities">
     <div class="opportunity-search" role="search" aria-label="Opportunities"><label class="sr-only" for="search">Search opportunities</label>
       <input type="search" form="opportunity-filters" id="search" name="search" value="${esc(ui.search)}" placeholder="Search opportunities">
@@ -332,7 +324,7 @@ function exploreView() {
       <summary>Filters & sort${filterCount ? ` (${filterCount})` : ""}</summary>
       <form id="opportunity-filters" class="filter-bar" data-form="filters"><div class="field"><label for="category">Category</label><select id="category" name="category"><option value="all">All categories</option>${CATEGORIES.map((category)=>`<option ${ui.category===category?"selected":""}>${esc(category)}</option>`).join("")}</select></div><div class="field"><label for="location">Location</label><select id="location" name="location"><option value="all">Any location</option><option value="in person" ${ui.location==="in person"?"selected":""}>In person</option><option value="virtual" ${ui.location==="virtual"?"selected":""}>Virtual / hybrid</option></select></div><div class="field"><label for="availability">Shifts</label><select id="availability" name="availability"><option value="all">All shifts</option><option value="open" ${ui.availability==="open"?"selected":""}>Open shifts only</option><option value="match" ${ui.availability==="match"?"selected":""}>Matches my profile</option></select></div><div class="field"><label for="date-range">When</label><select id="date-range" name="dateRange"><option value="all">All upcoming dates</option><option value="week" ${ui.dateRange==="week"?"selected":""}>Next seven days</option></select></div><div class="field"><label for="sort">Sort</label><select id="sort" name="sort"><option value="relevance" ${ui.sort==="relevance"?"selected":""}>Relevance</option><option value="newest" ${ui.sort==="newest"?"selected":""}>Newly posted</option><option value="date" ${ui.sort==="date"?"selected":""}>Date</option><option value="spots" ${ui.sort==="spots"?"selected":""}>Most open spots</option></select></div><button class="button button-primary" type="submit">Apply</button></form></details>
     ${board ? savedToggle : ""}</section>
-    ${board ? officeScene(board, eventCard, ui.savedOnly) : `<section class="photo-results" aria-label="Opportunity results">
+    ${board ? officeScene(events, eventCard, ui.savedOnly) : `<section class="photo-results" aria-label="Opportunity results">
       <div class="card-head"><h2>${events.length} fictional ${events.length === 1 ? "opportunity" : "opportunities"}${view === "calendar" ? " across all dates" : ""}</h2>${savedToggle}</div>
       ${view === "calendar" ? opportunityCalendarView(events,state.clock,subId,calendarFilters) : mapView(events,calendarFilters)}
     </section>`}</div>`;
@@ -652,7 +644,7 @@ function renderSignIn() {
 function signOut() {
   endSession();session=null;pendingConfirm=null;
   document.querySelectorAll('dialog[open]').forEach(item=>item.close());
-  Object.assign(ui, defaultOpportunityFilters, {boardPage: 1, lastExplore: "#/explore"});
+  Object.assign(ui, defaultOpportunityFilters, {lastExplore: "#/explore"});
   ui.rosterEvent="";
   location.hash="#/login";render();document.querySelector('#login-username')?.focus();
 }
@@ -777,7 +769,6 @@ document.addEventListener("click",(event)=>{
   if (action === "back-to-opportunities") location.hash = ui.lastExplore || "#/explore";
   if (action === "filter-saved-opportunities") {
     ui.savedOnly = !ui.savedOnly;
-    resetBoardPage();
     render();
     document.querySelector('[data-action="filter-saved-opportunities"]')?.focus({preventScroll:true});
   }
@@ -828,7 +819,6 @@ document.addEventListener("submit",(event)=>{
   if(kind==="correct-hour"){confirmDomain("Correct this time card?",{type:"correct-hour",hourId:String(data.get("hourId")),status:String(data.get("status")),reason:String(data.get("reason"))},"Hours, reputation, quest progress, and school totals will update from the corrected evidence.");return;}
   if(kind==="clock"){runDomainAction({type:"clock",value:String(data.get("value"))});return;}
   if (kind === "filters") {
-    resetBoardPage();
     ui.search = String(data.get("search") || "").trim();
     for (const key of ["category", "location", "availability", "sort", "dateRange"]) {
       ui[key] = String(data.get(key) || defaultOpportunityFilters[key]);
@@ -915,14 +905,7 @@ window.addEventListener("hashchange", event => {
     browsePosition = {hash: previous, brief: next, y: window.scrollY,
       index: Math.max(0, choices.indexOf(document.activeElement))};
   }
-  const boardTurn = /^#\/explore(?:\/board(?:\/\d+)?)?$/.test(previous) && /^#\/explore(?:\/board(?:\/\d+)?)?$/.test(next);
-  const turnDirection = boardTurn ? document.activeElement?.dataset.boardTurn : null;
   render();
-  if (boardTurn) {
-    const enabled = [...app.querySelectorAll("a[data-board-turn]")];
-    (enabled.find(link => link.dataset.boardTurn === turnDirection) || enabled[0] || document.querySelector("#workspace"))?.focus({preventScroll:true});
-    return;
-  }
   if (browsePosition?.hash === next && browsePosition.brief === previous) {
     const choices = [...app.querySelectorAll("a[href]")].filter(link => link.hash === previous);
     (choices[browsePosition.index] || document.querySelector("#workspace"))?.focus({preventScroll:true});
@@ -939,7 +922,7 @@ installEventCarousel();
 installPhotoGaze();
 installOpportunitySwipes({
   getView:()=>{if(!session||routeInfo().route!=="explore")return null;const id=routeInfo().id;return id==="calendar"||id==="map"?id:"cards";},
-  navigate:view=>{location.hash=view==="cards"?boardRoute(ui.boardPage||1):`#/explore/${view}`;}
+  navigate:view=>{location.hash=view==="cards"?"#/explore":`#/explore/${view}`;}
 });
 if(!location.hash)history.replaceState(null,"",session?"#/dashboard":"#/login");
 saveState();render();

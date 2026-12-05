@@ -14,6 +14,7 @@
 
 .quest,
 .compact .quest {
+  position: relative;
   display: block;
   padding: 0;
   border: 1px solid var(--badge-border);
@@ -25,6 +26,7 @@
 .quest-list {
   --badge-border: #d8e1f3;
   --badge-track: #dce5f8;
+  --badge-preview-scale: 1.015;
 }
 
 body.dark .quest-list {
@@ -37,25 +39,20 @@ body.dark .quest.earned {
   border-color: var(--badge-border);
   background: var(--blue-soft);
 }
-.quest[open],
-body.dark .quest[open] {
-  position: relative;
+.quest:has(> .quest-summary:focus-visible) {
   z-index: 1;
-  transform: scale(1.012);
+  transform: scale(var(--badge-preview-scale));
   border-color: var(--blue);
 }
 
 .quest-summary {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   padding: 14px;
   min-height: 84px;
-  cursor: pointer;
-  list-style: none;
 }
-.quest-summary::-webkit-details-marker { display: none; }
 .quest-title { display: block; color: var(--ink); font-size: .9375rem; font-weight: 800; overflow-wrap: anywhere; }
 .quest-status { display: block; color: var(--soft); font-size: .8125rem; font-variant-numeric: tabular-nums; }
 .quest.earned .quest-status { color: var(--blue); font-weight: 750; }
@@ -72,25 +69,35 @@ body.dark .quest[open] {
 }
 .quest .quest-mark svg { width: 24px; height: 24px; }
 .quest.earned .quest-mark { color: #fff; background: var(--blue-button); border-color: var(--blue-button); }
-.quest-chevron { width: 8px; height: 8px; border: solid var(--soft); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-right: 3px; }
-.quest[open] .quest-chevron { transform: rotate(225deg); }
 .quest-meter { display: block; max-width: 11rem; height: 3px; margin-top: 7px; border-radius: 4px; background: var(--badge-track); }
 .quest-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--blue); }
 
 .quest .quest-description {
-  margin: 0 14px;
-  padding: 10px 0 14px;
-  border-top: 1px solid var(--badge-border);
+  display: none;
+  position: absolute;
+  inset: calc(100% - 1px) -1px auto;
+  margin: 0;
+  padding: 10px 14px 14px;
+  border: 1px solid var(--blue);
+  border-top-color: var(--badge-border);
+  border-radius: 0 0 8px 8px;
+  background: var(--paper);
+  box-shadow: 0 8px 12px #00000012;
   color: var(--soft);
   font-size: .875rem;
   line-height: 1.5;
 }
-.quest:not([open]) .quest-description { display: none; }
-.quest[open] .quest-description { display: block; }
+.quest:has(> .quest-summary:focus-visible) .quest-description { display: block; }
+@media (hover: hover) {
+  .quest:hover {
+    z-index: 2;
+    transform: scale(var(--badge-preview-scale));
+    border-color: var(--blue);
+  }
+  .quest:hover .quest-description { display: block; }
+}
 .quest-list.compact { grid-template-columns: minmax(0, 1fr); }
 
-.card.school-goal { padding: 18px clamp(16px, 3vw, 24px); }
-.card.progress-record { padding: 24px clamp(20px, 3vw, 30px); }
 .team-goal-heading { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px 16px; }
 .team-goal-heading h2,
 .progress-record h2 { margin: 0 0 6px; }
@@ -112,21 +119,21 @@ body.dark .quest[open] {
 
 .card.scoring-rules { margin-top: 14px; padding: 0; }
 .scoring-rules > summary {
-  padding: 18px clamp(20px, 3vw, 30px);
+  padding: var(--card-padding);
   cursor: pointer;
   font-size: 1rem;
   font-weight: 800;
 }
 .scoring-rules[open] > summary { border-bottom: 1px solid var(--line); }
 .scoring-rules > p {
-  margin: 12px clamp(20px, 3vw, 30px);
+  margin: 12px var(--card-padding);
   font-size: .875rem;
 }
-.scoring-rules > p:last-child { margin-bottom: 22px; }
+.scoring-rules > p:last-child { margin-bottom: var(--card-padding); }
 .scoring-rules .point-rules {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
   gap: 10px;
-  margin: 14px clamp(20px, 3vw, 30px);
+  margin: 14px var(--card-padding);
 }
 .scoring-rules .point-rules > div {
   padding: 10px 12px;
@@ -145,6 +152,5 @@ body.dark .quest[open] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .quest { transition: none; }
-  .quest[open], body.dark .quest[open] { transform: none; }
+  .quest-list { --badge-preview-scale: 1; }
 }

@@ -225,13 +225,16 @@ body.dark .journey-page {
   font-weight: 650;
 }
 .service-links a {
-  position: relative;
   color: var(--soft);
 }
-.service-links a::after {
+.service-links a > span {
+  position: relative;
+  line-height: 1.2;
+}
+.service-links a > span::after {
   content: "";
   position: absolute;
-  inset: auto 0 4px;
+  inset: auto 0 -3px;
   height: 2px;
   border-radius: 2px;
   background: currentColor;
@@ -244,10 +247,10 @@ body.dark .journey-page {
 .service-links a:hover { text-decoration: none; }
 @media (hover: hover) {
   .service-links a:hover { color: var(--blue); }
-  .service-links a:hover::after { transform: scaleX(1); }
+  .service-links a:hover > span::after { transform: scaleX(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .service-links a::after { transition: none; }
+  .service-links a > span::after { transition: none; }
 }
 .service-menu > summary { gap: .35rem; cursor: pointer; }
 .service-menu-panel {

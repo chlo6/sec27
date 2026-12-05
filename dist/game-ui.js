@@ -18,18 +18,17 @@ export function questCards(s,id,compact=false) {
   const cards = quests(s,id).map(badge => {
     const current = Math.min(badge.current, badge.target);
     const progress = Math.round(100 * current / badge.target);
-    return `<details class="quest badge-${x(badge.id)}${badge.complete ? ' earned' : ''}" data-personal-badge>
-      <summary class="quest-summary">
+    return `<article class="quest badge-${x(badge.id)}${badge.complete ? ' earned' : ''}">
+      <div class="quest-summary" tabindex="0" aria-describedby="badge-description-${x(badge.id)}">
         <span class="quest-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${badgeArt[badge.id]}</svg></span>
         <span class="quest-copy">
           <span class="quest-title">${x(badge.title)}</span>
           <span class="quest-status">${badge.complete ? 'Earned' : 'In progress'} <span aria-hidden="true">·</span> ${current} / ${badge.target}</span>
           <span class="quest-meter" aria-hidden="true"><span style="width:${progress}%"></span></span>
         </span>
-        <span class="quest-chevron" aria-hidden="true"></span>
-      </summary>
-      <p class="quest-description">${x(badge.description)}</p>
-    </details>`;
+      </div>
+      <p class="quest-description" id="badge-description-${x(badge.id)}">${x(badge.description)}</p>
+    </article>`;
   });
   return `<div class="quest-list${compact ? ' compact' : ''}">${cards.join('')}</div>`;
 }

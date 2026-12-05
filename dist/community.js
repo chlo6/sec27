@@ -4,7 +4,7 @@ export function commonNav(role, route, menu = "") {
   return `<header class="service-header"><div class="service-header-inner">
     <a class="community-brand" href="#/dashboard"><span class="brand-mark" aria-hidden="true">✳</span> CivicShift</a>
     <nav class="service-links" aria-label="Primary">${links.map(([id, label]) =>
-      `<a href="#/${id}" ${route === id ? 'aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
+      `<a href="#/${id}" ${route === id ? 'aria-current="page"' : ""}><span>${label}</span></a>`).join("")}</nav>
     ${menu}
   </div></header>`;
 }

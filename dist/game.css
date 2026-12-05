@@ -3,7 +3,7 @@
 .game-metrics,.game-progress-layout { display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px; }
 .game-progress-layout { margin-top:20px;align-items:start; }
 .reputation-card { background:var(--blue-soft);border-color:#cbd6ff; }
-.reputation-card .goal-number strong { color:var(--blue); }
+.game-metrics .goal-number strong { color:var(--blue); }
 .hours-card { background:var(--paper); }
 .game-metrics p,.game-section p,.school-goal p,.scoring-rules p,.reputation-card p,.code-card p { font-size:.78rem;line-height:1.65;color:var(--soft); }
 .game-metrics a,.reputation-card a { font-size:.75rem;font-weight:800; }
@@ -52,7 +52,6 @@
 .case-study-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:20px; }
 .case-study-grid p { font-size:.8rem;line-height:1.7;color:var(--soft); }
 body.dark .reputation-card { background:#19223b;border-color:#34466d; }
-body.dark .reputation-card .goal-number strong { color:#a9beff; }
 body.dark .quest { background:var(--paper,#171719); }
 body.dark .quest.earned { background:#19223b;border-color:#34466d; }
 @media (max-width:1050px) { .week-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }.game-progress-layout .quest-list { grid-template-columns:1fr; } }

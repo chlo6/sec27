@@ -124,7 +124,7 @@ test('cancellation removes future registrations and blocks new signups',()=>{
 test('opportunity details show published stories, and navigation has one discovery link', () => {
  const state = seedState();
  const nav = commonNav('student', 'explore');
- assert.match(nav, /href="#\/explore" aria-current="page">Opportunities/);
+ assert.match(nav, /href="#\/explore" aria-current="page"><span>Opportunities<\/span>/);
  assert.doesNotMatch(nav, /#\/community|>Quests</);
  assert.equal(publishedStoriesByEvent(state.stories).get('evt-garden')[0].id, 'story-creek');
  role(state, 'admin');

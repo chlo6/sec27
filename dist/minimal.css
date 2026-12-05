@@ -9,6 +9,9 @@
   --blue-soft: #edf1fb;
   --radius: 3px;
   --card-padding: clamp(22px, 4vw, 26px);
+  --text-label: .875rem;
+  --text-input: 1rem;
+  --text-caption: .8125rem;
   --sheet: #fcfbf7;
   --sheet-line: #deded5;
 }
@@ -163,7 +166,10 @@ h1,h2,h3 { text-wrap:balance; }
 .event-footer .spots { font-size:11px; }
 .event-card .date-box { border-radius:2px; background:transparent; box-shadow:none; }
 .save,.icon-button { border-radius:3px; }
-.field input,.field textarea,.field select { border-radius:3px; }
+.field label,.field-label { font-size:var(--text-label); font-weight:650; line-height:1.35; }
+.field input,.field textarea,.field select { min-width:0; border-radius:3px; font-size:var(--text-input); }
+.field-help,.field-error,.field > small,.check-card small { font-size:var(--text-caption); }
+.check-card,.faq summary,.faq details p { font-size:var(--text-label); }
 .reputation-card,.hours-card,body.dark .reputation-card { background:var(--paper); border-color:var(--line); }
 .goal-number strong { font-weight:500; }
 .game-metrics a,.reputation-card a { font-weight:600; font-size:13px; }

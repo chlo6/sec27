@@ -17,7 +17,9 @@ test("the student's journey follows the same shift through readiness, check-in, 
   };
 
   assert.equal(scene().href, setup);
-  assert.equal(scene().action, "Prepare for your shift");
+  assert.equal(scene().context, "Confirmed shift");
+  assert.equal(scene().action, "View shift details");
+  assert.match(scene().detail, /Sat, Oct 17.*PT · /);
   change("student", { type: "ready", signupId: "sg-1" });
   assert.equal(scene().context, "Ready for your shift");
   assert.equal(scene().stage, 2);

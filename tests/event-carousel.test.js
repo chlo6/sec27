@@ -39,9 +39,9 @@ test('every event, including community events, has its own illustration file', a
   for (const e of [...DEMO_EVENTS, ...['creek','books','market','repair'].map(n => ({id: `evt-${n}`}))]) await access(new URL(`../dist/${eventArt(e)}`, import.meta.url));
 });
 
-test('student home page shows the carousel before the next-shift card', async () => {
+test('student home page shows the next shift and schedule before the carousel', async () => {
   const {readFile} = await import('node:fs/promises');
   const src = await readFile(new URL('../dist/portal.js', import.meta.url), 'utf8');
   const view = src.slice(src.indexOf('function dashboardView'));
-  assert.ok(view.indexOf('eventCarousel(') > -1 && view.indexOf('eventCarousel(') < view.indexOf('journey-sheet'));
+  assert.match(view, /dashboard-shift[\s\S]+studentOverview\(user\)[\s\S]+eventCarousel\(/);
 });

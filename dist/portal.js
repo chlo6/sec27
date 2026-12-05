@@ -1,4 +1,4 @@
-import { studentJourney } from "./student-journey.js?v=1";
+import { studentJourney } from "./student-journey.js?v=2";
 import { staffJourney } from "./staff-journey.js?v=1";
 import { CATEGORIES, DEMO_TODAY, ROLE_LABELS } from "./data.js";
 import { STORAGE_KEY, INITIAL_CLOCK, seedState, loadState, persistState } from "./state.js?v=9";
@@ -73,21 +73,21 @@ const NAV = {
   student: [
     ["MAIN", "dashboard", "⌂", "Dashboard"], ["MAIN", "calendar", "□", "My calendar"],
     ["MY SERVICE", "progress", "✦", "Progress"], ["MY SERVICE", "leaderboard", "◇", "School leaderboard"], ["MY SERVICE", "hours", "◷", "Hours & time cards"], ["MY SERVICE", "portfolio", "◇", "Portfolio & badges"], ["MY SERVICE", "notifications", "♢", "Notifications"],
-    ["ACCOUNT", "profile", "○", "Profile & availability"], ["ACCOUNT", "help", "?", "Help center"],
+    ["ACCOUNT", "profile", "○", "Profile & availability"], ["ACCOUNT", "help", "?", "Help Center"],
   ],
   organizer: [
     ["MAIN", "dashboard", "⌂", "Dashboard"], ["MAIN", "events", "□", "Events & shifts"], ["MAIN", "approvals", "✓", "Approvals"],
     ["VOLUNTEERS", "roster", "≡", "Check-in & roster"], ["VOLUNTEERS", "communications", "✦", "Announcements"], ["VOLUNTEERS", "reports", "↗", "Impact reports"],
-    ["ACCOUNT", "notifications", "♢", "Notifications"], ["ACCOUNT", "profile", "○", "Organization profile"], ["ACCOUNT", "help", "?", "Help center"],
+    ["ACCOUNT", "notifications", "♢", "Notifications"], ["ACCOUNT", "profile", "○", "Organization profile"], ["ACCOUNT", "help", "?", "Help Center"],
   ],
   admin: [
     ["MAIN", "dashboard", "⌂", "Dashboard"], ["MAIN", "stories", "✦", "Community stories"], ["MAIN", "events", "□", "All events"], ["MAIN", "roster", "≡", "Attendance"], ["MAIN", "communications", "✦", "Announcements"], ["MAIN", "approvals", "✓", "Approvals & organizations"], ["MAIN", "people", "○", "People & access"],
     ["OVERSIGHT", "safety", "!", "Safety & concerns"], ["OVERSIGHT", "reports", "↗", "Platform analytics"], ["OVERSIGHT", "activity", "≡", "Audit history"],
-    ["ACCOUNT", "notifications", "♢", "Notifications"], ["ACCOUNT", "help", "?", "Help center"],
+    ["ACCOUNT", "notifications", "♢", "Notifications"], ["ACCOUNT", "help", "?", "Help Center"],
   ],
   counselor: [
     ["MAIN", "dashboard", "⌂", "Dashboard"], ["MAIN", "students", "○", "Student hours"], ["MAIN", "reports", "↗", "School reports"],
-    ["ACCOUNT", "notifications", "♢", "Notifications"], ["ACCOUNT", "help", "?", "Help center"],
+    ["ACCOUNT", "notifications", "♢", "Notifications"], ["ACCOUNT", "help", "?", "Help Center"],
   ],
 };
 
@@ -111,7 +111,7 @@ function navMarkup(route) {
 function shell(content, route) {
   const user = currentUser();
   const menu = `<details class="portal-menu service-menu">
-    <summary>Menu <span aria-hidden="true">⌄</span></summary>
+    <summary><span class="nav-label">Menu</span><span aria-hidden="true">⌄</span></summary>
     <div class="service-menu-panel">
       <div class="account-identity"><strong>${esc(user.name)}</strong><span>${esc(ROLE_LABELS[user.role])}</span></div>
       <nav aria-label="Portal navigation">${navMarkup(route)}<a href="#/about">About CivicShift</a></nav>
@@ -144,9 +144,25 @@ function recommendedEvents(student, limit = 3) {
 
 function dashboardView() {
   const user = currentUser();
-  const step = user.role === "student" ? studentJourney(state, user) : staffJourney(state, user);
+  if (user.role === "student") {
+    const step = studentJourney(state, user);
+    return `<div class="journey-page student-dashboard">
+      <section class="card dashboard-shift" aria-labelledby="next-step-title">
+        <div class="dashboard-shift-copy">
+          <p class="dashboard-shift-status">${esc(step.context)}</p>
+          <h1 id="next-step-title">${esc(step.title)}</h1>
+          ${step.detail ? `<p class="dashboard-shift-detail">${esc(step.detail)}</p>` : ""}
+          ${step.description ? `<p class="dashboard-shift-description">${esc(step.description)}</p>` : ""}
+        </div>
+        <a class="button button-primary" href="${esc(step.href)}">${esc(step.action)}</a>
+      </section>
+      ${studentOverview(user)}
+      ${eventCarousel(state.events, state.clock)}
+      <section class="game-progress-layout">${progressSnapshot(state,user.id)}</section>
+    </div>`;
+  }
+  const step = staffJourney(state, user);
   const overview = {
-    student: ["My schedule and progress", studentOverview],
     organizer: ["Organization overview", organizerOverview],
     admin: ["Platform overview", adminOverview],
     counselor: ["School overview", counselorOverview]
@@ -154,12 +170,11 @@ function dashboardView() {
   const name = user.name.startsWith("Dr. ") ? user.name : user.name.split(" ")[0];
   const stages = step.stages.map((label, i) => {
     const current = i === step.stage;
-    return `<li data-state="${current ? "current" : user.role === "student" && i < step.stage ? "done" : "later"}" ${current ? 'aria-current="step"' : ""}>
+    return `<li data-state="${current ? "current" : "later"}" ${current ? 'aria-current="step"' : ""}>
       <span class="journey-node" aria-hidden="true"></span><span class="journey-label">${esc(label)}</span></li>`;
   }).join("");
   return `<div class="journey-page">
     <header class="journey-greeting"><h1>Welcome, ${esc(name)}.</h1></header>
-    ${user.role === "student" ? eventCarousel(state.events, state.clock) : ""}
     <section class="journey-sheet" aria-labelledby="next-step-title">
       <div class="journey-copy">
         <p class="journey-context">${esc(step.context)}</p>
@@ -174,29 +189,31 @@ function dashboardView() {
   </div>`;
 }
 
-function studentOverview() {
-  const student = currentUser();
+function studentOverview(student) {
   const upcoming = state.signups.filter((signup) => signup.studentId === student.id && ["approved","pending","waitlist","offered"].includes(signup.status))
     .map((signup) => ({ ...signup, event: getEvent(signup.eventId) }))
     .filter((item) => item.event?.status === "active" && item.event.date >= state.clock.slice(0,10))
     .sort((a,b) => a.event.date.localeCompare(b.event.date));
   const verified = verifiedHoursFor(student.id);
   const progress = Math.min(verified / student.requirementGoal * 100, 100);
-  return `<div class="page-actions"><a class="button button-light" href="#/hours">Log hours</a></div>
-    <section class="grid grid-4" aria-label="Service summary">
-      <article class="card metric-card"><span class="metric-label">Verified hours</span><strong class="metric-value">${Number(verified.toFixed(2))} <small>/ ${student.requirementGoal}</small></strong>
-        <div class="progress" role="progressbar" aria-label="${esc(student.requirementName)}" aria-valuemin="0" aria-valuemax="${student.requirementGoal}" aria-valuenow="${Math.min(verified,student.requirementGoal)}"><span style="width:${progress}%"></span></div></article>
-      ${metric("Reputation points", reputationPoints(state,student.id), '<a href="#/progress">Point history →</a>', "var(--yellow-soft)")}
-      ${metric("Approved shifts", upcoming.filter(item => item.status === "approved").length, "", "var(--blue-soft)")}
-      ${metric("Pending requests", upcoming.filter(item => item.status === "pending").length, "", "var(--yellow-soft)")}
+  return `<section aria-labelledby="dashboard-schedule-title">
+      <header class="dashboard-section-head"><h2 id="dashboard-schedule-title">My schedule &amp; progress</h2><a class="dashboard-section-link" href="#/hours">Log hours</a></header>
+      <dl class="card dashboard-metrics">
+        <div><dt>Verified hours</dt><dd>${Number(verified.toFixed(2))} <span>/ ${student.requirementGoal}</span>
+          <div class="progress" role="progressbar" aria-label="${esc(student.requirementName)}" aria-valuemin="0" aria-valuemax="${student.requirementGoal}" aria-valuenow="${Math.min(verified,student.requirementGoal)}"><span style="width:${progress}%"></span></div></dd></div>
+        <div><dt>Reputation points</dt><dd>${reputationPoints(state,student.id)} <a href="#/progress">Point history</a></dd></div>
+        <div><dt>Approved shifts</dt><dd>${upcoming.filter(item => item.status === "approved").length}</dd></div>
+        <div><dt>Pending requests</dt><dd>${upcoming.filter(item => item.status === "pending").length}</dd></div>
+      </dl>
     </section>
-    <article class="card" style="margin-top:17px"><div class="card-head"><h2>My shifts</h2><a class="button button-link" href="#/calendar">Calendar →</a></div>
+    <section class="card dashboard-shifts" aria-labelledby="dashboard-shifts-title">
+      <header class="dashboard-section-head"><h2 id="dashboard-shifts-title">My shifts</h2><a class="dashboard-section-link" href="#/calendar">Calendar</a></header>
       ${upcoming.length ? `<div class="list">${upcoming.slice(0,4).map(item => {
         const shift = getShift(item.event,item.shiftId);
         return `<div class="list-row">${dateBox(item.event.date)}<div class="list-copy"><a href="#/event/${item.event.id}"><strong>${esc(item.event.title)}</strong></a>
           <span>${esc(shift.name)} · ${formatTime(shift.start)}–${formatTime(shift.end)} · ${esc(item.event.location)}</span></div><div class="list-side">${statusPill(item.status)}</div></div>`;
-      }).join("")}</div>` : '<p>No upcoming shifts.</p>'}</article>
-    <section class="game-progress-layout">${progressSnapshot(state,student.id)}</section>`;
+      }).join("")}</div>` : '<p>No upcoming shifts.</p>'}
+    </section>`;
 }
 
 function organizerOverview() {
@@ -420,8 +437,27 @@ function calendarView() {
   const first=new Date(`${ui.calendarMonth}-01T12:00:00`); const startPad=first.getDay(); const days=[]; const monthTitle=first.toLocaleDateString("en-US",{month:"long",year:"numeric"}); const dayCount=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
   for(let i=0;i<startPad;i++)days.push(`<div aria-hidden="true"></div>`);
   for(let day=1;day<=dayCount;day++){const date=`${ui.calendarMonth}-${String(day).padStart(2,"0")}`;const unavailable=state.unavailableDates.includes(date);const items=eventsByDate[date]||[];days.push(`<div class="${unavailable?"calendar-unavailable":""}"><button class="button-link day-number" data-action="toggle-availability" data-date="${date}" aria-label="${unavailable?"Mark available":"Mark unavailable"} ${esc(monthTitle)} ${day}">${day}</button>${items.map(({event,signup})=>`<a class="calendar-event ${signup.status==="pending"?"conflict":""}" href="#/event/${event.id}" aria-label="${esc(event.title)} · ${esc(signup.status)}"><span aria-hidden="true">${signup.status==="pending"?"◷":"✓"}</span> ${esc(event.title)}</a>`).join("")}</div>`);}
-  return `${pageHead("Calendar & availability", "Select a date to mark it available or unavailable.",`<button class="button button-light" data-action="download-ics">Download calendar (.ics)</button><button class="button button-primary" data-action="google-calendar">Add next shift to Google Calendar</button>`)}
-    <div class="calendar-layout"><article class="card calendar"><div class="calendar-head"><div class="calendar-month"><button class="icon-button" data-action="calendar-month" data-delta="-1" aria-label="Previous month">←</button><h2>${esc(monthTitle)}</h2><button class="icon-button" data-action="calendar-month" data-delta="1" aria-label="Next month">→</button></div><div class="tag-row"><span class="tag">✓ Approved</span><span class="tag tag-coral">◷ Pending</span></div></div><div class="calendar-grid">${["SUN","MON","TUE","WED","THU","FRI","SAT"].map((day)=>`<div class="weekday">${day}</div>`).join("")}${days.join("")}</div></article><aside class="grid"><article class="card"><div class="card-head"><div><h2>Weekly availability</h2></div><a class="button button-link" href="#/profile">Edit</a></div><div class="list">${student.availability.map((item)=>`<div class="list-row"><span class="list-icon">✓</span><div class="list-copy"><strong>${esc(item.split(" ")[0])}</strong><span>${esc(item.substring(item.indexOf(" ")+1))}</span></div></div>`).join("")}</div></article><article class="card"><h2>Unavailable dates</h2><p>${state.unavailableDates.map(formatShortDate).join(", ")||"None"}</p></article></aside></div>`;
+  return `${pageHead("Calendar & availability", "Select a day on the calendar or add it under Unavailable dates.",`<button class="button button-light" data-action="download-ics">Download calendar (.ics)</button><button class="button button-primary" data-action="google-calendar">Add next shift to Google Calendar</button>`)}
+    <div class="calendar-layout">
+      <article class="card calendar"><div class="calendar-head"><div class="calendar-month"><button class="icon-button" data-action="calendar-month" data-delta="-1" aria-label="Previous month">←</button><h2>${esc(monthTitle)}</h2><button class="icon-button" data-action="calendar-month" data-delta="1" aria-label="Next month">→</button></div><div class="tag-row"><span class="tag">✓ Approved</span><span class="tag tag-coral">◷ Pending</span></div></div><div class="calendar-grid">${["SUN","MON","TUE","WED","THU","FRI","SAT"].map((day)=>`<div class="weekday">${day}</div>`).join("")}${days.join("")}</div></article>
+      <aside class="calendar-availability">
+        <section class="card">
+          <header class="dashboard-section-head"><h2>Weekly availability</h2><a class="dashboard-section-link" href="#/profile/availability">Edit<span class="sr-only"> weekly availability</span></a></header>
+          ${student.availability.length ? `<ul class="availability-list">${student.availability.map(item => `<li>${esc(item)}</li>`).join("")}</ul>` : '<p>No weekly availability set.</p>'}
+        </section>
+        <section class="card" aria-labelledby="unavailable-dates-title">
+          <h2 id="unavailable-dates-title">Unavailable dates</h2>
+          ${state.unavailableDates.length ? `<ul class="unavailable-date-list">${[...state.unavailableDates].sort().map(date => `<li>
+            <time datetime="${esc(date)}">${formatDate(date)}</time>
+            <button type="button" class="button-link" data-action="remove-unavailable" data-date="${esc(date)}" aria-label="Remove ${formatDate(date)}">Remove</button>
+          </li>`).join("")}</ul>` : '<p>No unavailable dates.</p>'}
+          <form class="unavailable-date-form" data-form="add-unavailable">
+            <div class="field"><label for="unavailable-date">Date to mark unavailable</label><input id="unavailable-date" name="date" type="date" required></div>
+            <button class="button button-light" type="submit">Add date</button>
+          </form>
+        </section>
+      </aside>
+    </div>`;
 }
 
 function hoursView() {
@@ -460,11 +496,15 @@ function profileView() {
   const user=currentUser();
   if(state.role==="organizer") return organizerProfileView(user);
   if(state.role!=="student") return `${pageHead("Profile & security", "")}<article class="card"><div class="alert alert-success"><span>✓</span><div><strong>${state.role==="admin"?"Admin test account":"Read-only school access"}</strong><p>${state.role==="admin"?"Shared prototype login.":"Verified hours at your school."}</p></div></div><div class="field"><label>Name</label><input value="${esc(user.name)}" disabled></div><div class="field" style="margin-top:12px"><label>Email</label><input value="${esc(user.email)}" disabled></div></article>`;
-  return `${pageHead("Student profile", "Use fictional personal details.")}
+  return `${pageHead("Student profile")}
     <form class="card" data-form="profile"><div class="field"><label for="profile-location">City for matching</label><input id="profile-location" name="location" value="${esc(user.location)}" placeholder="Cupertino"></div><div class="form-section"><h3>School and service goal</h3><div class="form-grid"><div class="field"><label for="profile-school">School</label><input id="profile-school" name="school" value="${esc(user.school)}" required></div><div class="field"><label for="profile-grade">Grade</label><select id="profile-grade" name="grade">${[9,10,11,12].map((grade)=>`<option ${user.grade===grade?"selected":""}>${grade}</option>`).join("")}</select></div><div class="field"><label for="goal-name">Requirement</label><input id="goal-name" name="requirementName" value="${esc(user.requirementName)}"></div><div class="field"><label for="goal-hours">Goal hours</label><input id="goal-hours" name="requirementGoal" type="number" min="1" max="500" value="${user.requirementGoal}"></div></div></div>
       <div class="form-section"><h3>Shift matching</h3><div class="form-grid"><div class="field"><label for="profile-birthday">Birth date for eligibility</label><input id="profile-birthday" name="birthDate" type="date" max="${state.clock.slice(0,10)}" value="${esc(user.birthDate||'')}" required></div><div class="field"><label for="profile-languages">Volunteer languages (comma-separated)</label><input id="profile-languages" name="languages" value="${esc((user.languages||[]).join(', '))}" placeholder="English, Spanish"></div></div></div><div class="form-section"><h3>Interests</h3><div class="checkbox-grid">${CATEGORIES.map((category)=>`<label class="check-card"><input type="checkbox" name="interests" value="${esc(category)}" ${user.interests.includes(category)?"checked":""}><span>${esc(category)}</span></label>`).join("")}</div></div>
       <div class="form-section"><h3>Skills and availability</h3><div class="form-grid"><div class="field"><label for="profile-skills">Skills (comma-separated)</label><input id="profile-skills" name="skills" value="${esc(user.skills.join(", "))}"></div><div class="field"><label for="profile-availability">Weekly availability (semicolon-separated)</label><input id="profile-availability" name="availability" value="${esc(user.availability.join("; "))}"></div></div></div>
-      <div class="form-section"><h3>Safety & privacy</h3><div class="form-grid"><div class="field"><label for="emergency">Emergency contact (optional)</label><input id="emergency" name="emergencyContact" value="${esc(user.emergencyContact)}"><small class="field-help">Visible to the event organizer and admins after approval.</small></div><div class="field"><label for="privacy">Profile visibility</label><select id="privacy" name="privacy"><option value="organizers-only" ${user.privacy==="organizers-only"?"selected":""}>Approved organizers only</option><option value="private" ${user.privacy==="private"?"selected":""}>Private</option></select></div></div><label class="check-card" style="margin-top:12px"><input type="checkbox" name="guardianConsent" ${user.guardianConsent?"checked":""}><span>Guardian consent on file<small>Demo only. A real waiver requires a signature.</small></span></label><label class="check-card" style="margin-top:8px"><input type="checkbox" name="leaderboardOptIn" ${user.leaderboardOptIn?"checked":""}><span>Join school leaderboard<small>Shares your alias, reputation and badges.</small></span></label></div>
+      <div class="form-section"><h3>Safety &amp; privacy</h3>
+        <div class="form-grid profile-privacy-fields">
+          <div class="field"><label for="emergency">Emergency contact (optional)</label><input id="emergency" name="emergencyContact" value="${esc(user.emergencyContact)}" aria-describedby="emergency-help"><small id="emergency-help" class="field-help">Visible to the event organizer and admins after approval.</small></div>
+          <div class="field"><label for="privacy">Profile visibility</label><div class="profile-visibility-select"><select id="privacy" name="privacy"><option value="organizers-only" ${user.privacy==="organizers-only"?"selected":""}>Approved organizers only</option><option value="private" ${user.privacy==="private"?"selected":""}>Private</option></select></div></div>
+        </div><label class="check-card" style="margin-top:12px"><input type="checkbox" name="guardianConsent" ${user.guardianConsent?"checked":""}><span>Guardian consent on file<small>Demo only. A real waiver requires a signature.</small></span></label><label class="check-card" style="margin-top:8px"><input type="checkbox" name="leaderboardOptIn" ${user.leaderboardOptIn?"checked":""}><span>Join school leaderboard<small>Shares your alias, reputation and badges.</small></span></label></div>
       <div class="form-section"><h3>School community</h3><div class="field"><label for="leaderboard-alias">Leaderboard alias</label><input id="leaderboard-alias" name="leaderboardAlias" minlength="2" maxlength="32" required value="${esc(user.leaderboardAlias||'')}" placeholder="Choose an alias"><small>Avoid your full name or contact information.</small></div><label class="check-card" style="margin-top:12px"><input type="checkbox" name="teamOptIn" ${user.teamOptIn?'checked':''}><span>Join my school’s weekly goal<small>Verified hours count toward 20 shared hours.</small></span></label><a href="#/notifications">Notification settings →</a></div><div class="page-actions"><button class="button button-primary" type="submit">Save profile</button><button class="button button-light" type="button" data-action="download-data">Download my data</button><button class="button button-danger" type="button" data-action="request-deletion">Request account deletion</button></div></form>`;
 }
 
@@ -563,8 +603,8 @@ function helpView() {
     admin: [["approvals", "Review applications"], ["safety", "Review concerns"], ["activity", "View audit history"]],
     counselor: [["students", "View student hours"], ["reports", "Export a school report"]]
   };
-  return `${pageHead("Help")}
-    <section class="grid grid-2"><article class="card faq"><h2>Common questions</h2>
+  return `${pageHead("Help Center")}
+    <section class="grid grid-2"><article class="card faq"><h2>Frequently Asked Questions</h2>
       <details><summary>How do I log hours?</summary><p>Checkout creates a time card. For other service, submit a time card under Hours. An organizer reviews it.</p></details>
       <details><summary>Why can’t I join a shift?</summary><p>Check the date, schedule conflicts, consent and requirements. Join the waitlist when a shift is full.</p></details>
       <details><summary>Who verifies hours?</summary><p>The organizer or an admin checks attendance and reviews the time card under Approvals.</p></details>
@@ -627,12 +667,32 @@ function render() {
   const safeRoute=allowed.has(route)?route:"dashboard";
   let content="",title="Dashboard";
   const views={ progress:()=>progressView(state,currentUser().id),leaderboard:()=>leaderboardView(state,currentUser().id),stories:()=>storiesView(state), dashboard:()=>dashboardView(), explore:()=>exploreView(), event:()=>subId && state.role === "student" ? shiftBriefView(id, subId) : eventDetailView(id), calendar:()=>calendarView(), hours:()=>hoursView(), portfolio:()=>portfolioView(), profile:()=>profileView(), events:()=>eventsView(id,subId), approvals:()=>approvalsView(), roster:()=>rosterView(id), communications:()=>communicationsView(), notifications:()=>notificationsView(), reports:()=>reportsView(), people:()=>peopleView(), safety:()=>safetyView(), activity:()=>activityView(), students:()=>studentsView(), help:()=>helpView(), about:()=>aboutView() };
-  const names={progress:"Progress",leaderboard:"School leaderboard",stories:"Community stories",dashboard:"Dashboard",explore:"Opportunities",event:"Event details",calendar:"Calendar",hours:"Hours",portfolio:"Portfolio",profile:"Profile",events:"Events",approvals:"Approvals",roster:"Roster",communications:"Announcements",notifications:"Notifications",reports:"Reports",people:"People",safety:"Safety",activity:"Audit history",students:"Student hours",help:"Help",about:"About"};
+  const names={progress:"Progress",leaderboard:"School leaderboard",stories:"Community stories",dashboard:"Dashboard",explore:"Opportunities",event:"Event details",calendar:"Calendar",hours:"Hours",portfolio:"Portfolio",profile:"Profile",events:"Events",approvals:"Approvals",roster:"Roster",communications:"Announcements",notifications:"Notifications",reports:"Reports",people:"People",safety:"Safety",activity:"Audit history",students:"Student hours",help:"Help Center",about:"About"};
   try { content=(views[safeRoute]||views.dashboard)(); title=safeRoute==="explore" ? ({calendar:"Opportunity calendar",map:"Opportunity map"}[id] || "Opportunities") : names[safeRoute]||"Dashboard"; }
   catch(error) { console.error(error); content=`${pageHead("This page couldn’t load.")}<a class="button button-primary" href="#/dashboard">Return to dashboard</a>`; title="Error"; }
   app.innerHTML=shell(content,safeRoute); document.title=`${title} | CivicShift`;
 }
 
+
+function updateUnavailableDate(date, unavailable, focusSelector) {
+  if (state.role !== "student") return;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) {
+    showToast("Choose a valid date.");
+    return;
+  }
+  const student = currentUser();
+  const dates = state.unavailableByUser[student.id] || [];
+  if (dates.includes(date) === unavailable) {
+    showToast(unavailable ? "That date is already unavailable." : "That date is already available.");
+    return;
+  }
+  state.unavailableDates = unavailable ? [...dates, date] : dates.filter(item => item !== date);
+  state.unavailableByUser[student.id] = state.unavailableDates;
+  saveState();
+  render();
+  document.querySelector(focusSelector)?.focus({preventScroll:true});
+  showToast(unavailable ? "Date marked unavailable." : "Date marked available.");
+}
 
 function showToast(message) {
   const node=document.createElement("div"); node.className="toast"; node.textContent=message; toastRegion.append(node); setTimeout(()=>node.remove(),3200);
@@ -742,7 +802,12 @@ document.addEventListener("click",(event)=>{
   if(action==="duplicate-event") { const source=getEvent(target.dataset.event); if(!source||!canManage(state,source)){showToast("You can only duplicate your organization’s events.");return;} const copy=clone(source); copy.id=uid("evt"); copy.title=`Copy of ${source.title}`; copy.date="2026-11-21"; copy.createdDate=state.clock.slice(0,10); copy.shifts=copy.shifts.map((shift)=>({...shift,id:uid("sh"),filled:0,backgroundFilled:0})); state.events.unshift(copy); addActivity("Event duplicated",`${source.title} → ${copy.title}`); saveState(); location.hash=`#/events/edit/${copy.id}`; showToast("Event duplicated. Review details before publishing."); }
   if(action==="mark-all-read") { state.notifications.filter((item)=>item.role===state.role&&(!item.userId||item.userId===currentUser().id)).forEach((item)=>item.read=true);saveState();render();showToast("All notifications marked read."); }
   if(action==="mark-notification") { const item=state.notifications.find((notification)=>notification.id===target.dataset.notification);if(item){item.read=!item.read;saveState();render();} }
-  if(action==="toggle-availability") { const date=target.dataset.date;state.unavailableDates=state.unavailableDates.includes(date)?state.unavailableDates.filter((item)=>item!==date):[...state.unavailableDates,date];state.unavailableByUser[studentUser().id]=state.unavailableDates;saveState();render();showToast(state.unavailableDates.includes(date)?"Date marked unavailable.":"Date marked available."); }
+  if (action === "toggle-availability" || action === "remove-unavailable") {
+    const date = target.dataset.date;
+    const unavailable = action === "toggle-availability" && !state.unavailableDates.includes(date);
+    updateUnavailableDate(date, unavailable, action === "toggle-availability" ? `[data-action="toggle-availability"][data-date="${date}"]` : "#unavailable-date");
+    return;
+  }
   if(action==="report-concern") openConcernDialog(target.dataset.event);
   if(action==="resolve-concern") { const item=state.concerns.find((concern)=>concern.id===target.dataset.concern);if(item){item.status="resolved";addActivity("Concern resolved",getEvent(item.eventId)?.title||"Profile concern");saveState();render();showToast("Concern resolved and logged.");} }
   if(action==="approve-organization"||action==="reject-organization") { const item=state.organizationApplications.find((application)=>application.id===target.dataset.application);if(item){item.status=action==="approve-organization"?"approved":"rejected";addActivity(`Organization ${item.status}`,item.name);saveState();render();showToast(`Organization ${item.status}.`);} }
@@ -780,6 +845,10 @@ document.addEventListener("submit",(event)=>{
     }
     render();
     document.querySelector(".opportunity-filter-panel summary")?.focus({preventScroll:true});
+    return;
+  }
+  if (kind === "add-unavailable") {
+    updateUnavailableDate(String(data.get("date") || ""), true, "#unavailable-date");
     return;
   }
   if(kind==="profile"){
@@ -866,6 +935,8 @@ window.addEventListener("hashchange", event => {
     (choices[browsePosition.index] || document.querySelector("#workspace"))?.focus({preventScroll:true});
     window.scrollTo({top:browsePosition.y, behavior:"instant"});
     browsePosition = null;
+  } else if (routeInfo().route === "profile" && routeInfo().id === "availability" && state.role === "student") {
+    document.querySelector("#profile-availability")?.focus();
   } else {
     document.querySelector("#workspace")?.focus({preventScroll:true});
     window.scrollTo({top:0, behavior:"instant"});

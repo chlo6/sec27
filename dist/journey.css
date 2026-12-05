@@ -173,6 +173,97 @@ body.dark .journey-page {
 .journey-secondary[open] > summary::after { transform: rotate(225deg); }
 .journey-secondary-content { padding-bottom: 1.25rem; }
 
+.student-dashboard {
+  display: grid;
+  gap: clamp(1rem, 2.5vw, 1.5rem);
+}
+.student-dashboard > * { min-width: 0; }
+.card.dashboard-shift {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .9rem 1.5rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border-inline-start: 4px solid var(--blue);
+}
+.dashboard-shift-copy { overflow-wrap: anywhere; }
+.dashboard-shift-status {
+  margin: 0 0 .4rem;
+  color: var(--blue);
+  font-size: .875rem;
+  font-weight: 700;
+}
+.dashboard-shift h1 {
+  margin: 0;
+  font-size: clamp(1.45rem, 4vw, 2.2rem);
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+.dashboard-shift-detail, .dashboard-shift-description {
+  margin: .5rem 0 0;
+  color: var(--soft);
+  font-size: .9375rem;
+  line-height: 1.5;
+}
+.dashboard-shift .button { justify-self: start; }
+.dashboard-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.dashboard-section-head h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.25;
+  text-wrap: wrap;
+}
+.dashboard-section-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--blue);
+  font-size: .875rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.card.dashboard-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: .375rem 0;
+}
+.dashboard-metrics > div { padding: .625rem clamp(.75rem, 2.5vw, 1.5rem); }
+.dashboard-metrics > div + div { border-inline-start: 1px solid var(--line); }
+.dashboard-metrics dt { color: var(--soft); font-size: .875rem; line-height: 1.3; }
+.dashboard-metrics dd {
+  margin: .2rem 0 0;
+  color: var(--blue);
+  font-size: 1.5rem;
+  font-weight: 750;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-metrics dd > span { color: var(--soft); font-size: .875rem; font-weight: 500; }
+.dashboard-metrics dd > a { display: inline-block; margin-inline-start: .25rem; font-size: .8125rem; font-weight: 650; }
+.dashboard-metrics .progress { max-width: 8rem; height: .3125rem; margin: .4rem 0 0; }
+.card.dashboard-shifts { padding-block: .5rem .75rem; }
+.dashboard-shifts .list { gap: 0; }
+.dashboard-shifts .list-row { padding-block: .625rem; }
+.dashboard-shifts .list-row:first-child { padding-block-start: .25rem; }
+.dashboard-shifts > p { margin: .25rem 0 .5rem; color: var(--soft); }
+
+@media (max-width: 660px) {
+  .card.dashboard-shift { grid-template-columns: minmax(0, 1fr); }
+  .card.dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; }
+  .dashboard-metrics > div:nth-child(odd) { border-inline-start: 0; }
+  .dashboard-metrics > div:nth-child(n+3) { border-block-start: 1px solid var(--line); }
+}
+@media (max-width: 420px) {
+  .dashboard-shifts .list-row { grid-template-columns: auto minmax(0, 1fr); gap: .3rem .65rem; }
+  .dashboard-shifts .list-side { grid-column: 2; justify-self: start; }
+}
+
 @media (max-width: 660px) {
   .journey-sheet {
     grid-template-columns: minmax(0, 1fr);
@@ -227,11 +318,11 @@ body.dark .journey-page {
 .service-links a {
   color: var(--soft);
 }
-.service-links a > span {
+:is(.service-links a > span, .service-menu .nav-label) {
   position: relative;
   line-height: 1.2;
 }
-.service-links a > span::after {
+:is(.service-links a > span, .service-menu .nav-label)::after {
   content: "";
   position: absolute;
   inset: auto 0 -3px;
@@ -246,11 +337,11 @@ body.dark .journey-page {
 .service-links a:is([aria-current="page"], :focus-visible) { color: var(--blue); }
 .service-links a:hover { text-decoration: none; }
 @media (hover: hover) {
-  .service-links a:hover { color: var(--blue); }
-  .service-links a:hover > span::after { transform: scaleX(1); }
+  :is(.service-links a, .service-menu > summary):hover { color: var(--blue); }
+  :is(.service-links a:hover > span, .service-menu > summary:hover .nav-label)::after { transform: scaleX(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .service-links a > span::after { transition: none; }
+  :is(.service-links a > span, .service-menu .nav-label)::after { transition: none; }
 }
 .service-menu > summary { gap: .35rem; cursor: pointer; }
 .service-menu-panel {
@@ -295,6 +386,63 @@ body.dark .journey-page {
 }
 .service-menu-tools > button { min-height: 40px; }
 .service-menu-tools .sign-out { margin-inline-start: auto; }
+
+.calendar-availability {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+}
+.calendar-availability > .card { padding-block: .75rem 1rem; }
+.calendar-availability h2 { margin: 0; font-size: 1.125rem; line-height: 1.3; }
+.calendar-availability > section > p { margin: .45rem 0 0; color: var(--soft); font-size: var(--text-label); }
+.availability-list, .unavailable-date-list {
+  list-style: none;
+  margin: .2rem 0 0;
+  padding: 0;
+  font-size: var(--text-label);
+}
+.availability-list > li { padding-block: .25rem; }
+.unavailable-date-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-height: 36px;
+}
+.unavailable-date-list .button-link {
+  min-height: 36px;
+  padding-inline: .25rem;
+  border: 0;
+  font-size: var(--text-caption);
+}
+.unavailable-date-list .button-link:hover { text-decoration: underline; }
+.unavailable-date-form {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: .6rem;
+}
+.unavailable-date-form .field { flex: 1 1 9.5rem; min-width: 0; }
+.profile-privacy-fields { align-items: start; }
+.profile-visibility-select { position: relative; }
+.profile-visibility-select select { appearance: none; min-height: 43px; padding-inline-end: 2.5rem; }
+.profile-visibility-select::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - .32rem) 1.05rem auto auto;
+  width: .5rem;
+  height: .5rem;
+  border: solid var(--soft);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .profile-visibility-select select { appearance: auto; }
+  .profile-visibility-select::after { display: none; }
+}
 
 .shift-brief {
   max-width: 48rem;

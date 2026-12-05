@@ -60,10 +60,10 @@ function nextRegistration(state, student, latestHour) {
 
   const approved = upcoming.find(item => item.registration.status === "approved");
   if (approved) {
-    if (wasReady(state, approved.registration)) {
-      return shiftStep(approved, 2, "Ready for your shift", "You’ve reviewed the details. Check in with the organizer when you arrive.", "View arrival details");
-    }
-    return shiftStep(approved, 1, "Your next shift", approved.event.description, "Prepare for your shift");
+    const step = wasReady(state, approved.registration)
+      ? shiftStep(approved, 2, "Ready for your shift", "", "View arrival details")
+      : shiftStep(approved, 1, "Confirmed shift", "", "View shift details");
+    return { ...step, detail: `${step.detail} · ${approved.event.location}` };
   }
   const waiting = upcoming.find(item => ["pending", "waitlist"].includes(item.registration.status));
   if (waiting?.registration.status === "pending") {

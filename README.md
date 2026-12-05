@@ -60,7 +60,7 @@ All accounts use the public test password **`password123`**. Use **Menu → Sign
 
 The sign-in form rejects incorrect credentials and opens the account's permitted screens. The tab session survives reloads and is cleared by Sign out. This is a prototype role-selection flow, not real authentication: credentials and all fictional records are client-side. The app stores only the account identity in sessionStorage, never the entered password. Saved service records stay in localStorage. No real account or private data should depend on these checks.
 
-In Opportunities, swipe left from **Bulletin board → Calendar → Map**, or right to go back. Swipes stop at the first and last views. You can also click, tap, or use the keyboard to open the calendar or map pinned to the board. Vertical scrolling and pinch zoom remain available.
+In Opportunities, use the **Gallery**, **Calendar**, and **Map** links to choose a view. Swipe left to move through the views in that order or right to go back. Vertical scrolling and pinch zoom are supported.
 
 ## After sign-in
 
@@ -70,7 +70,7 @@ Organizers see attendance or a review task for their own events. Admins see the 
 
 ## Opportunities and personal quests
 
-In **Opportunities**, all matching opportunities appear on one scrollable cork bulletin board. Select a photo or its title to open the volunteer brief with dates, eligibility, and a bookmark control. The spiral calendar pinned to the board opens shifts by date, and the folded map opens shifts by location. The board stays still as you move the pointer between items, with individual links highlighted on hover or keyboard focus. The [photo credits](https://chlo6.github.io/sec27/photo-credits.html) identify the photographers and licenses.
+The **Gallery** shows all matching opportunities in one scrollable grid. Each photograph has a short title. Select the photograph or title to read the volunteer brief, check dates and eligibility, or save the opportunity. Use **Calendar** to browse shifts by date and **Map** to browse by location. The photographers and licenses are listed in the [photo credits](https://chlo6.github.io/sec27/photo-credits.html).
 
 Search, filters, and saved opportunities carry across all three views. Published community stories appear on related event pages and are included in keyword search. Use **Saved only** to find bookmarked opportunities. Previously saved quests carry over as bookmarks for their linked events.
 

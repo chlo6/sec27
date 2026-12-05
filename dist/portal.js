@@ -11,9 +11,9 @@ import { opportunityCalendarView } from "./opportunity-calendar.js?v=3";
 import { PUBLIC_CALENDAR_URL } from "./opportunity-feed.js";
 import { TEST_ACCOUNTS, DEMO_PASSWORD, authenticate, loadSession, startSession, endSession } from "./local-session.js?v=1";
 import { installPhotoGaze } from "./photo-gaze.js?v=3";
-import { officeScene } from "./opportunity-office.js?v=3";
+import { opportunityGallery, opportunityViewLinks, opportunityPhoto, opportunityPhotoAlt } from "./opportunity-gallery.js?v=1";
 import { installOpportunitySwipes } from "./opportunity-swipe.js?v=1";
-import { eventArtName, eventCarousel, installEventCarousel } from "./event-carousel.js?v=2";
+import { eventCarousel, installEventCarousel } from "./event-carousel.js?v=2";
 
 const app = document.querySelector("#app");
 const dialog = document.querySelector("#app-dialog");
@@ -137,36 +137,6 @@ function emptyState(title, copy, icon = "⌕") { return `<div class="empty"><div
 function dateBox(date) { return `<span class="date-box"><strong>${dayNumber(date)}</strong><small>${monthName(date)}</small></span>`; }
 function tagsMarkup(tags = []) { return `<div class="tag-row">${tags.map((tag) => `<span class="tag ${tag.includes("Ending") ? "tag-coral" : ""}">${esc(tag)}</span>`).join("")}</div>`; }
 
-const opportunityPhotoSubjects = {
-  garden: "Gardeners tending plants in a community vegetable bed",
-  math: "A tutor pointing to a student’s math worksheet",
-  pantry: "A gloved food bank volunteer packing a box",
-  tech: "An older adult using a laptop from an armchair by a window",
-  shelter: "A volunteer holding a small dog at an animal shelter’s intake desk",
-  wellness: "A health educator discussing nutrition beside a table of food samples",
-  creek: "Young volunteers collecting litter at the Clear Creek Greenway",
-  books: "A librarian reading a picture book to a group of children",
-  market: "Volunteers handing out apples at a produce distribution table",
-  repair: "Repair café volunteers and visitors working on electronics at a shared table",
-  community: "A student speaking with volunteers at an outdoor community fair",
-};
-
-function opportunityPhoto(event) {
-  return `assets/opportunities/originals/${eventArtName(event, "community")}.webp`;
-}
-function opportunityPhotoAlt(event) {
-  return opportunityPhotoSubjects[eventArtName(event, "community")] || "Community volunteering";
-}
-
-function eventCard(event) {
-  return `<article class="office-note">
-    <a class="office-note-open" href="#/event/${encodeURIComponent(event.id)}" aria-label="Open brief for ${esc(event.title)}">
-      <img class="office-note-print" src="${opportunityPhoto(event)}" alt="${esc(opportunityPhotoAlt(event))}" width="800" height="540" decoding="async" draggable="false">
-      <h2>${esc(event.title)}</h2>
-    </a>
-  </article>`;
-}
-
 function recommendedEvents(student, limit = 3) {
   const seen=new Set();
   return recommendations(state,student).filter(item => !item.blocked && !seen.has(item.event.id) && seen.add(item.event.id)).slice(0,limit);
@@ -266,20 +236,6 @@ function barChart(values, labels) {
   return `<div class="chart" aria-label="Bar chart">${values.map((value,index)=>`<div class="bar-wrap"><strong>${value}</strong><div class="bar" aria-hidden="true" style="height:${value/max*100}%;min-height:0"></div><span>${esc(labels[index])}</span></div>`).join("")}</div>`;
 }
 
-function photoNavigation(view) {
-  const destinations = [
-    ["grid", "Bulletin board", "#/explore", "community", 800, 540, "Return to the opportunity bulletin board"],
-    ["calendar", "Calendar", "#/explore/calendar", "calendar", 778, 640, "Open the opportunity calendar"],
-    ["map", "Map", "#/explore/map", "map", 840, 426, "Open the opportunity map"],
-  ];
-  return `<nav class="photo-navigation" aria-label="Explore by image">
-    ${destinations.filter(([key]) => key !== view).map(([key, label, href, photo, width, height, action]) => `<figure>
-      <a href="${href}" data-gaze aria-label="${action}">
-        <img src="assets/opportunities/originals/${photo}.webp" alt="" width="${width}" height="${height}" draggable="false">
-      </a>${key === "grid" ? `<figcaption>${label}</figcaption>` : ""}</figure>`).join("")}
-  </nav>`;
-}
-
 function exploreView() {
   const {id,subId}=routeInfo();
   const view=["calendar","map"].includes(id)?id:"grid";
@@ -308,14 +264,13 @@ function exploreView() {
   if (ui.sort==="date") events.sort((a,b)=>a.date.localeCompare(b.date));
   if (ui.sort==="spots") events.sort((a,b)=>futureOpenSpots(b)-futureOpenSpots(a));
   if (ui.sort==="relevance") { const scoreMap=new Map(recommendedEvents(student,99).map((item)=>[item.event.id,item.score])); events.sort((a,b)=>(scoreMap.get(b.id)||0)-(scoreMap.get(a.id)||0)); }
-  const board = view === "grid";
   if (id === "board") history.replaceState(null, "", "#/explore");
   ui.lastExplore = location.hash || "#/explore";
   const savedToggle = `<button class="button button-light" type="button" data-action="filter-saved-opportunities" aria-pressed="${ui.savedOnly}">Saved only</button>`;
   const heading = {grid: "Opportunities", calendar: "Opportunity calendar", map: "Opportunity map"}[view];
   const description = {calendar: "Choose a shift to see the volunteer brief.", map: "Explore shifts by location, including online opportunities."}[view];
   return `<div class="opportunity-workspace" data-opportunity-view="${view}">
-    <header class="opportunity-workspace-head"><div><h1>${heading}</h1>${description ? `<p>${description}</p>` : ""}</div>${board ? "" : photoNavigation(view)}</header>
+    <header class="opportunity-workspace-head"><div><h1>${heading}</h1>${description ? `<p>${description}</p>` : ""}</div>${opportunityViewLinks(view)}</header>
     <section class="opportunity-controls" aria-label="Search and filter opportunities">
     <div class="opportunity-search" role="search" aria-label="Opportunities"><label class="sr-only" for="search">Search opportunities</label>
       <input type="search" form="opportunity-filters" id="search" name="search" value="${esc(ui.search)}" placeholder="Search opportunities">
@@ -323,9 +278,9 @@ function exploreView() {
     <details class="opportunity-filter-panel"${filterCount || ui.sort !== "relevance" ? " open" : ""}>
       <summary>Filters & sort${filterCount ? ` (${filterCount})` : ""}</summary>
       <form id="opportunity-filters" class="filter-bar" data-form="filters"><div class="field"><label for="category">Category</label><select id="category" name="category"><option value="all">All categories</option>${CATEGORIES.map((category)=>`<option ${ui.category===category?"selected":""}>${esc(category)}</option>`).join("")}</select></div><div class="field"><label for="location">Location</label><select id="location" name="location"><option value="all">Any location</option><option value="in person" ${ui.location==="in person"?"selected":""}>In person</option><option value="virtual" ${ui.location==="virtual"?"selected":""}>Virtual / hybrid</option></select></div><div class="field"><label for="availability">Shifts</label><select id="availability" name="availability"><option value="all">All shifts</option><option value="open" ${ui.availability==="open"?"selected":""}>Open shifts only</option><option value="match" ${ui.availability==="match"?"selected":""}>Matches my profile</option></select></div><div class="field"><label for="date-range">When</label><select id="date-range" name="dateRange"><option value="all">All upcoming dates</option><option value="week" ${ui.dateRange==="week"?"selected":""}>Next seven days</option></select></div><div class="field"><label for="sort">Sort</label><select id="sort" name="sort"><option value="relevance" ${ui.sort==="relevance"?"selected":""}>Relevance</option><option value="newest" ${ui.sort==="newest"?"selected":""}>Newly posted</option><option value="date" ${ui.sort==="date"?"selected":""}>Date</option><option value="spots" ${ui.sort==="spots"?"selected":""}>Most open spots</option></select></div><button class="button button-primary" type="submit">Apply</button></form></details>
-    ${board ? savedToggle : ""}</section>
-    ${board ? officeScene(events, eventCard, ui.savedOnly) : `<section class="photo-results" aria-label="Opportunity results">
-      <div class="card-head"><h2>${events.length} fictional ${events.length === 1 ? "opportunity" : "opportunities"}${view === "calendar" ? " across all dates" : ""}</h2>${savedToggle}</div>
+    ${savedToggle}</section>
+    ${view === "grid" ? opportunityGallery(events, ui.savedOnly) : `<section class="photo-results" aria-label="Opportunity results">
+      <div class="card-head"><h2>${events.length} fictional ${events.length === 1 ? "opportunity" : "opportunities"}${view === "calendar" ? " across all dates" : ""}</h2></div>
       ${view === "calendar" ? opportunityCalendarView(events,state.clock,subId,calendarFilters) : mapView(events,calendarFilters)}
     </section>`}</div>`;
 }

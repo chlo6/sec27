@@ -10,7 +10,7 @@ The competition document informed the project's focus on accessibility, responsi
 
 - CivicShift logo mark: original inline SVG created for this project.
 - Dashboard, calendar, icons, and paper surfaces use original HTML, CSS, and SVG created for this project.
-- The opportunity board uses a photograph of cork, cutouts of a spiral calendar and folded road map, and documentary photographs of volunteer activities. The volunteer photographs illustrate fictional listings. The board layout uses original CSS. The interactive neighborhood map uses an original schematic street plan. Photographer names, source links, edits, and licenses appear in the [published photo credits](https://chlo6.github.io/sec27/photo-credits.html). The [credits page source](dist/photo-credits.html) and images are bundled with the site.
+- The Opportunities gallery uses documentary photographs to illustrate fictional volunteer listings. The interactive neighborhood map uses an original schematic street plan. The photographs and their attribution are bundled with the site. [Published photo credits](https://chlo6.github.io/sec27/photo-credits.html) · [Credits page source](dist/photo-credits.html)
 - Minimal quest-board paper surfaces, folded corners, and cause stamps: original CSS and inline SVG created for this project. Personal quest marks use original styling and standard text symbols.
 
 ## Typography
@@ -55,7 +55,7 @@ All new quest icons, badges, game layouts and fictional examples are original HT
 
 ## Opportunity browsing
 
-- Each photo and its title form one selectable note. The brief contains shift details and the save button. [Fitts’s Law](https://lawsofux.com/fittss-law/) · [Law of Common Region](https://lawsofux.com/law-of-common-region/)
+- Each gallery photograph and its title share one link to the volunteer brief. The brief contains shift details and the save button. [Fitts’s Law](https://lawsofux.com/fittss-law/) · [Law of Common Region](https://lawsofux.com/law-of-common-region/)
 
 ## Event illustrations
 

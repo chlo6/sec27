@@ -22,7 +22,7 @@ Each visitor has separate browser-local demo records. Your teammate can explore 
 
 ## Opportunities calendar
 
-Open **Opportunities → Calendar**, or use the [direct calendar link](https://chlo6.github.io/sec27/portal.html#/explore/calendar). Browse months, expand Search & filters, and select a shift to review its details. Desktop uses a month grid; small screens use a date list. New labels mean posted within seven days of the saved demo clock. The existing personal calendar still shows registered shifts.
+Open **Opportunities → Calendar**, or use the [direct calendar link](https://chlo6.github.io/sec27/portal.html#/explore/calendar). Browse months, expand **Filters & sort**, and select a shift to review its details. Desktop uses a month grid and small screens use a date list. A shift is marked new if it was posted within seven days of the demo clock. Your personal calendar shows registered shifts.
 
 To add all published opportunities to Google Calendar:
 
@@ -62,13 +62,11 @@ The sign-in form rejects incorrect credentials and opens the account's permitted
 
 In Opportunities, swipe left for **Cards → Calendar → Map**, or right to go back. Swipes stop at the first/last view. Vertical scrolling and pinch zoom remain available; the tabs also work with clicks and keyboard navigation.
 
-## Minimal quest-board interface
+## Opportunities and personal quests
 
-The interface, now merged into `main`, presents community needs as broad paper-like quest cards, with readable descriptions, dates, available places, and links to the existing opportunity flows. Thin rules, folded corners, and original SVG stamps give the board a restrained parchment feel. Black and white remain the base palette, with blue accents and a faint warm-white paper surface.
+Browse shifts in **Opportunities** using Cards, Calendar, or Map. Published community stories appear on related event pages and are included in keyword search. Use **Saved only** to find bookmarked opportunities. Previously saved quests carry over as bookmarks for their linked events.
 
-Georgia system-serif headings pair with Manrope body text and controls. The native **Menu** disclosure replaces the permanent sidebar; the signed-in name, role, and Sign out control replace the role picker. Personal quests and the calendar sit in expandable sections after the feed, keeping the first screen focused on discovery. Verified hours and reputation remain visibly separate.
-
-This is a presentation update: saved data, matching, registration, waitlist offers, approval, attendance, verification, exports, and the four-role workflows retain their existing rules. Design references and original-asset credits are documented in [SOURCES.md](SOURCES.md).
+Open **Progress** for personal quest badges, reputation, and the school service goal. Use **Menu → My calendar** to see your own schedule.
 
 ## What's included
 
@@ -78,7 +76,7 @@ This is a presentation update: saved data, matching, registration, waitlist offe
 - **Prototype login and profile:** fixed test usernames open the corresponding role; school, birth date, interests, skills, availability, city, language preferences, optional emergency contact and per-user notification settings.
 - **In-app reminders** evaluated on load or demo clock change within 24 hours before an approved shift. Email/SMS controls are simulations. Google Calendar links and Apple/Outlook ICS downloads are additions/exports, not continuous sync.
 
-- A community needs feed with search, causes, **For You / Latest / Saved**, recommendation explanations, six fictional stories, ten events, and fourteen shifts.
+- An opportunities page with filters, relevance and date sorting, bookmarks, six fictional stories, ten events, and fourteen shifts.
 - Georgia serif headings and Manrope interface text, the team-requested black/white/blue palette, four roles, onboarding, dashboards, calendars, notifications, portfolios, reports, and CSV/ICS exports.
 - Username/password entry for all seven seeded profiles. Admins manage all events and publish/hide stories; organizers manage their own events. Counselors have a school-scoped view.
 - A keyboard-accessible **Demo assistant**. Try “Find Saturday shifts,” “Explain matches,” “Check conflicts,” “Hours remaining,” or “Cancel a signup.” It proposes registration changes for explicit confirmation and rechecks current state at confirmation.
@@ -99,7 +97,7 @@ Use fictional demo personas, do not enter real private data. `#/login` offers us
 
 ## Existing service walkthrough
 
-1. As **Student Volunteer / Maya Chen**, open the reading story in Community. Choose **Reading support**, request its shift, and confirm. Or ask the assistant to find shifts and review that signup.
+1. As **Student Volunteer / Maya Chen**, find **Reading support** in Opportunities, request its shift, and confirm. Or ask the assistant to find shifts and review that signup.
 2. Switch to **Nonprofit Organizer / Marcus Lee**. Open **Approvals** and approve Maya's reading request.
 3. Open **Check-in & roster**, select the reading event, and advance the demo clock to **2026-10-28 15:30**. Check Maya in.
 4. Advance to **2026-10-28 17:30**, then check her out. A **2.00-hour pending** time card appears.
@@ -123,7 +121,7 @@ Unreadable or unsupported future-version storage is not silently replaced. Expor
 npm test
 ```
 
-Uses Node's built-in test runner (Node 20+), with no packages to install. The automated suite has 72 passing tests. See [verification results](docs/VERIFICATION.md) and [implementation plan](docs/IMPLEMENTATION_PLAN.md) for verification scope and walkthroughs.
+Uses Node's built-in test runner (Node 20+), with no packages to install. See [verification results](docs/VERIFICATION.md) and [implementation plan](docs/IMPLEMENTATION_PLAN.md) for verification scope and walkthroughs.
 
 ## Source map
 
@@ -134,7 +132,7 @@ Uses Node's built-in test runner (Node 20+), with no packages to install. The au
 | `dist/state.js` | Seed, v4/v5 → v6 migration, local persistence |
 | `dist/domain.js` | Shared validation, transactional actions, recommendations, verified totals/exports |
 | `dist/game.js`, `dist/game-ui.js`, `dist/game.css` | Reputation ledger, quests, teams, reminders, and game views |
-| `dist/community.js`, `dist/community.css` | Feed, story controls, navigation, assistant and responsive styling |
+| `dist/community.js`, `dist/community.css` | Community story controls, navigation, and assistant styling |
 | `dist/minimal.css` | Minimal quest-board layout, typography, paper surfaces, menu, and responsive overrides |
 | `dist/quest-cards.css` | Personal achievement cards, progress presentation, dark mode, and reduced-motion styling |
 | `dist/assistant.js` | Deterministic intent matching and confirmation drawer |

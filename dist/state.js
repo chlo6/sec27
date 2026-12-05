@@ -45,6 +45,19 @@ export function migrateState(saved) {
   state.stories ??= clone(STORIES);
   refreshDemoCopy(state);
   state.savedStories ??= {};
+  if (!state.savedOpportunitiesByUser) {
+    // Old opportunity saves were shared, and the seed belonged to Maya's dashboard.
+    const bookmarks = { "stu-1": new Set(state.saved) };
+    for (const [userId, storyIds] of Object.entries(state.savedStories)) {
+      const saved = bookmarks[userId] ??= new Set();
+      for (const story of state.stories.filter(item => storyIds.includes(item.id))) {
+        for (const eventId of story.eventIds) saved.add(eventId);
+      }
+    }
+    state.savedOpportunitiesByUser = Object.fromEntries(
+      Object.entries(bookmarks).map(([userId, ids]) => [userId, [...ids]])
+    );
+  }
   state.unavailableByUser ??= {[state.activeUser.student]: clone(state.unavailableDates)};
   state.clock ??= INITIAL_CLOCK;
   for (const user of state.users.filter(u => u.role === "student")) {

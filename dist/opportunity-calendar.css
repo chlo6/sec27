@@ -56,3 +56,9 @@
 .opportunity-filter-panel>summary { cursor:pointer; padding:17px 0; font-size:13px; font-weight:600; }
 .opportunity-filter-panel[open]>summary { padding-bottom:8px; }
 .opportunity-filter-panel .filter-bar { margin-bottom:16px; }
+
+[data-action="filter-saved-opportunities"][aria-pressed="true"] {
+  color: var(--blue);
+  border-color: var(--blue);
+  background: var(--blue-soft);
+}

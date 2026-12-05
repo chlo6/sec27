@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { seedState, migrateState, loadState, persistState, STORAGE_KEY, INITIAL_CLOCK } from '../dist/state.js';
 import { act, eligibility, recommendations, verifiedHours, syncCapacity, reportData, studentCSV, hoursCSV, reportCSV, calendarFile } from '../dist/domain.js';
-import { visibleStories } from '../dist/community.js';
+import { commonNav, publishedStoriesByEvent } from '../dist/community.js';
 import { interpretRequest } from '../dist/assistant.js';
 const user = s => s.users.find(u=>u.id===s.activeUser.student);
 const role = (s,value,id) => {s.role=value;if(id)s.activeUser[value]=id;};
@@ -121,9 +121,29 @@ test('clock persists and reset does not erase attendance',()=>{
 test('cancellation removes future registrations and blocks new signups',()=>{
  const s=seedState();role(s,'organizer');assert.equal(act(s,{type:'cancel-event',eventId:'evt-garden'}).ok,true);assert.equal(s.signups[0].status,'canceled');role(s,'student');assert.equal(submit(s,'evt-garden','sh-garden-main').ok,false);
 });
-test('feed search, causes, latest, saves and hidden-story behavior',()=>{
- const s=seedState(),u=user(s);s.savedStories[u.id]=['story-creek'];assert.equal(visibleStories(s,{feedTab:'saved'},u).length,1);assert.equal(visibleStories(s,{feedSearch:'reading'},u)[0].id,'story-books');assert.equal(visibleStories(s,{feedCause:'Animal Welfare'},u).length,1);assert.equal(visibleStories(s,{feedTab:'latest'},u)[0].date,'2026-10-10');
- role(s,'admin');act(s,{type:'story-status',storyId:'story-creek',status:'hidden'});assert.equal(visibleStories(s,{feedTab:'saved'},u).length,0);act(s,{type:'story-status',storyId:'story-creek',status:'published'});assert.equal(visibleStories(s,{feedTab:'saved'},u).length,1);
+test('opportunity details show published stories, and navigation has one discovery link', () => {
+ const state = seedState();
+ const nav = commonNav('student', 'explore');
+ assert.match(nav, /href="#\/explore" aria-current="page">Opportunities/);
+ assert.doesNotMatch(nav, /#\/community|>Quests</);
+ assert.equal(publishedStoriesByEvent(state.stories).get('evt-garden')[0].id, 'story-creek');
+ role(state, 'admin');
+ act(state, {type: 'story-status', storyId: 'story-creek', status: 'hidden'});
+ assert.equal(publishedStoriesByEvent(state.stories).has('evt-garden'), false);
+ assert.ok(state.events.some(event => event.id === 'evt-garden' && event.status === 'active'));
+ act(state, {type: 'story-status', storyId: 'story-creek', status: 'published'});
+ assert.equal(publishedStoriesByEvent(state.stories).get('evt-creek')[0].id, 'story-creek');
+});
+test('legacy quest bookmarks carry over once, per account, without duplicates', () => {
+ const legacy = seedState();
+ delete legacy.savedOpportunitiesByUser;
+ legacy.saved.push('evt-garden');
+ legacy.savedStories = {'stu-1': ['story-creek'], 'stu-2': ['story-books']};
+ const state = migrateState(legacy);
+ assert.deepEqual(state.savedOpportunitiesByUser['stu-1'], ['evt-tech', 'evt-pantry', 'evt-garden', 'evt-creek']);
+ assert.deepEqual(state.savedOpportunitiesByUser['stu-2'], ['evt-books', 'evt-math']);
+ state.savedOpportunitiesByUser['stu-2'] = [];
+ assert.deepEqual(migrateState(state).savedOpportunitiesByUser['stu-2'], []);
 });
 test('recommendations explain interests, location and weekly availability without percentages',()=>{
  const s=seedState(),r=recommendations(s,user(s)).find(m=>m.event.id==='evt-books');assert.equal(r.reasons.length,3);assert.ok(r.reasons.some(v=>v.includes('availability')));assert.ok(r.reasons.some(v=>v.includes('Cupertino')));

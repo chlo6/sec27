@@ -1,7 +1,7 @@
 import { CATEGORIES, DEMO_TODAY, ROLE_LABELS } from "./data.js";
-import { STORAGE_KEY, INITIAL_CLOCK, seedState, loadState, persistState } from "./state.js?v=8";
+import { STORAGE_KEY, INITIAL_CLOCK, seedState, loadState, persistState } from "./state.js?v=9";
 import { act, eligibility, canManage, canReviewHour, recommendations, verifiedHours, reportData, studentCSV, hoursCSV, reportCSV, calendarFile } from "./domain.js";
-import { feedView, storiesView, commonNav } from "./community.js?v=12";
+import { publishedStoriesByEvent, storiesView, commonNav } from "./community.js?v=13";
 import { evaluateGame, reputationPoints } from "./game.js";
 import { progressView, leaderboardView, progressSnapshot, weekCalendar, studentShiftTools, codePanel, assessmentPanel, absencePanel, rulesPanel } from "./game-ui.js?v=11";
 import { installAssistant } from "./assistant.js?v=2";
@@ -28,7 +28,7 @@ const dayNumber = (date) => new Date(`${date}T12:00:00`).getDate();
 
 let state = loadState();
 evaluateGame(state);
-let ui = { calendarMonth: "2026-10", feedTab: "for-you", feedSearch: "", feedCause: "all", rosterEvent: "", search: "", category: "all", location: "all", availability: "all", dateRange: "all", sort: "relevance", studentGrade: "all", notificationFilter: "all" };
+let ui = { calendarMonth: "2026-10", savedOnly: false, rosterEvent: "", search: "", category: "all", location: "all", availability: "all", dateRange: "all", sort: "relevance", studentGrade: "all", notificationFilter: "all" };
 let pendingConfirm = null;
 let session = loadSession(state.users);
 function applySession() {
@@ -50,6 +50,7 @@ function currentUser() {
   return state.users.find((user) => user.id === state.activeUser[state.role]) || state.users.find((user) => user.role === state.role);
 }
 function studentUser() { return state.users.find((user) => user.id === state.activeUser.student); }
+function savedOpportunities() { return state.savedOpportunitiesByUser[currentUser().id] ?? []; }
 function getUser(id) { return state.users.find((user) => user.id === id); }
 function getEvent(id) { return state.events.find((event) => event.id === id); }
 function getShift(event, shiftId) { return event?.shifts.find((shift) => shift.id === shiftId); }
@@ -64,7 +65,7 @@ function unreadCount(role = state.role) { return state.notifications.filter((ite
 
 const NAV = {
   student: [
-    ["MAIN", "dashboard", "⌂", "Dashboard"], ["MAIN", "explore", "⌕", "Find opportunities"], ["MAIN", "calendar", "□", "Calendar"],
+    ["MAIN", "dashboard", "⌂", "Dashboard"], ["MAIN", "calendar", "□", "My calendar"],
     ["MY SERVICE", "progress", "✦", "Progress"], ["MY SERVICE", "leaderboard", "◇", "School leaderboard"], ["MY SERVICE", "hours", "◷", "Hours & time cards"], ["MY SERVICE", "portfolio", "◇", "Portfolio & badges"], ["MY SERVICE", "notifications", "♢", "Notifications"],
     ["ACCOUNT", "profile", "○", "Profile & availability"], ["ACCOUNT", "help", "?", "Help center"],
   ],
@@ -87,6 +88,7 @@ const NAV = {
 function routeInfo() {
   const clean = (location.hash || "#/dashboard").replace(/^#\/?/, "");
   const parts = clean.split("/").filter(Boolean);
+  if (parts[0] === "community") return { route: "explore" };
   return { route: parts[0] || "dashboard", id: parts[1], subId: parts[2] };
 }
 
@@ -106,7 +108,7 @@ function notificationPreview() {
 }
 function shell(content, route) {
   const user=currentUser();
-  return `${commonNav(state.role,route)}<div class="app-shell notebook-shell ${route==='community'?'feed-shell':''}"><div class="app-main"><header class="topbar"><div class="topbar-left"><details class="portal-menu"><summary>Menu <span aria-hidden="true">＋</span></summary><nav aria-label="Portal navigation">${navMarkup(route)}<a href="#/about">About CivicShift</a></nav></details></div><div class="topbar-actions"><div class="account-identity"><strong>${esc(user.name)}</strong><span>${esc(ROLE_LABELS[user.role])}</span></div><details class="alerts-menu"><summary aria-label="Notifications${unreadCount()?`, ${unreadCount()} unread`:''}">Alerts <span>${unreadCount()}</span></summary>${notificationPreview()}</details><button class="theme-switch" type="button" data-action="toggle-dark" aria-label="Switch to ${state.settings.dark?'light':'dark'} mode" title="Switch to ${state.settings.dark?'light':'dark'} mode">${state.settings.dark?'☀':'☾'}</button><button class="sign-out" type="button" data-action="sign-out">Sign out</button></div></header><main class="workspace ${route==='community'?'feed-workspace':''}" id="workspace" tabindex="-1" ${route==='explore'?'data-opportunity-swipe':''}>${content}</main></div></div>`;
+  return `${commonNav(state.role,route)}<div class="app-shell notebook-shell"><div class="app-main"><header class="topbar"><div class="topbar-left"><details class="portal-menu"><summary>Menu <span aria-hidden="true">＋</span></summary><nav aria-label="Portal navigation">${navMarkup(route)}<a href="#/about">About CivicShift</a></nav></details></div><div class="topbar-actions"><div class="account-identity"><strong>${esc(user.name)}</strong><span>${esc(ROLE_LABELS[user.role])}</span></div><details class="alerts-menu"><summary aria-label="Notifications${unreadCount()?`, ${unreadCount()} unread`:''}">Alerts <span>${unreadCount()}</span></summary>${notificationPreview()}</details><button class="theme-switch" type="button" data-action="toggle-dark" aria-label="Switch to ${state.settings.dark?'light':'dark'} mode" title="Switch to ${state.settings.dark?'light':'dark'} mode">${state.settings.dark?'☀':'☾'}</button><button class="sign-out" type="button" data-action="sign-out">Sign out</button></div></header><main class="workspace" id="workspace" tabindex="-1" ${route==='explore'?'data-opportunity-swipe':''}>${content}</main></div></div>`;
 }
 
 function pageHead(title, copy = "", actions = "") {
@@ -121,7 +123,7 @@ function dateBox(date) { return `<span class="date-box"><strong>${dayNumber(date
 function tagsMarkup(tags = []) { return `<div class="tag-row">${tags.map((tag) => `<span class="tag ${tag.includes("Ending") ? "tag-coral" : ""}">${esc(tag)}</span>`).join("")}</div>`; }
 
 function eventCard(event) {
-  const saved = state.saved.includes(event.id);
+  const saved = savedOpportunities().includes(event.id);
   const spots = futureOpenSpots(event);
   const shifts = futureShifts(event).slice().sort((a,b) => a.start.localeCompare(b.start));
   const next = shifts[0] || event.shifts[0];
@@ -218,8 +220,19 @@ function exploreView() {
   const view=["calendar","map"].includes(id)?id:"grid";
   const filterCount = [ui.category, ui.location, ui.availability, ui.dateRange].filter(value => value !== "all").length;
   const student = studentUser();
+  const saved = new Set(savedOpportunities());
   let events = state.events.filter((event)=>event.status==="active" && futureShifts(event).length>0);
-  if (ui.search) { const needle=ui.search.toLowerCase(); events=events.filter((event)=>`${event.title} ${event.organization} ${event.description} ${event.category} ${event.location} ${event.requiredSkills.join(" ")} ${event.tags.join(" ")}`.toLowerCase().includes(needle)); }
+  if (ui.savedOnly) events = events.filter(event => saved.has(event.id));
+  if (ui.search) {
+    const needle = ui.search.toLowerCase();
+    const stories = publishedStoriesByEvent(state.stories);
+    events = events.filter(event => [
+      event.title, event.organization, event.description, event.category, event.location,
+      ...event.requiredSkills, ...event.tags,
+      ...event.shifts.flatMap(shift => [shift.name, shift.role]),
+      ...(stories.get(event.id) ?? []).flatMap(story => [story.title, story.summary, story.locality, story.cause, story.publisher]),
+    ].join(" ").toLowerCase().includes(needle));
+  }
   if (ui.category!=="all") events=events.filter((event)=>event.category===ui.category);
   if (ui.location!=="all") events=events.filter((event)=>ui.location==="virtual"?/virtual|hybrid/i.test(event.locationType):event.locationType.toLowerCase().includes(ui.location));
   if (ui.dateRange==="week") { const until=new Date(`${state.clock.slice(0,10)}T12:00:00`);until.setDate(until.getDate()+7);const end=`${until.getFullYear()}-${String(until.getMonth()+1).padStart(2,"0")}-${String(until.getDate()).padStart(2,"0")}`;events=events.filter(e=>e.date>state.clock.slice(0,10)&&e.date<=end); }
@@ -238,8 +251,8 @@ function exploreView() {
       <summary>Filters & sort${filterCount ? ` (${filterCount})` : ""}</summary>
       <form id="opportunity-filters" class="filter-bar" data-form="filters"><div class="field"><label for="category">Category</label><select id="category" name="category"><option value="all">All categories</option>${CATEGORIES.map((category)=>`<option ${ui.category===category?"selected":""}>${esc(category)}</option>`).join("")}</select></div><div class="field"><label for="location">Location</label><select id="location" name="location"><option value="all">Any location</option><option value="in person" ${ui.location==="in person"?"selected":""}>In person</option><option value="virtual" ${ui.location==="virtual"?"selected":""}>Virtual / hybrid</option></select></div><div class="field"><label for="availability">Shifts</label><select id="availability" name="availability"><option value="all">All shifts</option><option value="open" ${ui.availability==="open"?"selected":""}>Open shifts only</option><option value="match" ${ui.availability==="match"?"selected":""}>Matches my profile</option></select></div><div class="field"><label for="date-range">When</label><select id="date-range" name="dateRange"><option value="all">All upcoming dates</option><option value="week" ${ui.dateRange==="week"?"selected":""}>Next seven days</option></select></div><div class="field"><label for="sort">Sort</label><select id="sort" name="sort"><option value="relevance" ${ui.sort==="relevance"?"selected":""}>Relevance</option><option value="newest" ${ui.sort==="newest"?"selected":""}>Newly posted</option><option value="date" ${ui.sort==="date"?"selected":""}>Date</option><option value="spots" ${ui.sort==="spots"?"selected":""}>Most open spots</option></select></div><button class="button button-primary" type="submit">Apply</button></form></details>
     <p class="swipe-hint"><span aria-hidden="true">↔</span> Swipe to switch views</p><section aria-label="Opportunity results">
-    <div class="card-head"><div><h2>${events.length} fictional ${events.length === 1 ? "opportunity" : "opportunities"}${view==="calendar"?" across all dates":""}</h2></div></div>
-    ${view==="calendar" ? opportunityCalendarView(events,state.clock,subId,calendarFilters) : view==="map" ? mapView(events) : events.length ? `<div class="event-grid">${events.map(eventCard).join("")}</div>` : emptyState("No matching opportunities","Change your filters.")}</section>`;
+    <div class="card-head"><h2>${events.length} fictional ${events.length === 1 ? "opportunity" : "opportunities"}${view === "calendar" ? " across all dates" : ""}</h2><button class="button button-light" type="button" data-action="filter-saved-opportunities" aria-pressed="${ui.savedOnly}">Saved only</button></div>
+    ${view==="calendar" ? opportunityCalendarView(events,state.clock,subId,calendarFilters) : view==="map" ? mapView(events) : events.length ? `<div class="event-grid">${events.map(eventCard).join("")}</div>` : emptyState(ui.savedOnly ? "No saved matches" : "No matching opportunities", "Change your filters.")}</section>`;
 }
 
 function mapView(events) {
@@ -254,7 +267,8 @@ function eventDetailView(eventId) {
   const student=studentUser();
   const match=recommendations(state,student).find(item=>item.event.id===event.id);
   const messages=state.messages.filter((message)=>message.eventId===event.id);
-  const saved=state.saved.includes(event.id);
+  const saved = savedOpportunities().includes(event.id);
+  const stories = publishedStoriesByEvent(state.stories).get(event.id) ?? [];
   const canManage=(state.role==="organizer"&&event.orgId===currentUser().id)||state.role==="admin";
   const consentRequired = !student.birthDate || `${Number(student.birthDate.slice(0,4)) + 18}${student.birthDate.slice(4)}` > event.date;
   return `${pageHead(esc(event.title), `${esc(event.organization)} · ${event.verifiedOrganizer?"Verified nonprofit":"Verification pending"} · Fictional`, `<button class="button button-light" data-action="save-event" data-event="${event.id}" aria-pressed="${saved}">${saved?"♥ Saved":"♡ Save"}</button>${canManage?`<a class="button button-primary" href="#/events/edit/${event.id}">Edit event</a>`:""}`)}
@@ -269,6 +283,7 @@ function eventDetailView(eventId) {
       <article class="card"><h2>What you’ll do</h2><ul class="feature-list">${event.responsibilities.map(item=>`<li>${esc(item)}</li>`).join("")}</ul>
         <div class="grid grid-2"><div><span class="field-label">Bring</span><p>${esc(event.whatToBring)}</p></div><div><span class="field-label">Getting there</span><p>${esc(event.address)}<br>${esc(event.parking)}</p></div>
         <div><span class="field-label">Languages</span><p>${esc((event.languages||["English"]).join(", "))}</p></div></div></article>
+      ${stories.map(story => `<article class="card"><div class="card-head"><div><h2>${esc(story.title)}</h2><p>${esc(story.publisher)} · ${esc(story.locality)} · Fictional community story</p></div></div><p>${esc(story.summary)}</p></article>`).join("")}
       <article class="card"><h2>Public Q&A</h2><div class="list">${messages.map(message=>`<div class="list-row"><span class="mini-avatar" aria-hidden="true">${esc(message.author.split(" ").map(part=>part[0]).join("").slice(0,2))}</span><div class="list-copy"><strong>${esc(message.author)} · ${esc(message.authorRole)}</strong><span>${esc(message.body)}</span></div><div class="list-side">${esc(message.time)}</div></div>`).join("")}</div>
         ${state.role!=="counselor"?`<form class="form-grid" style="margin-top:15px" data-form="message"><input type="hidden" name="eventId" value="${event.id}"><div class="field"><label for="message-body">Your question</label><input id="message-body" name="body" required maxlength="240"></div><div style="align-self:end"><button class="button button-primary" type="submit">Post publicly</button></div></form>`:""}</article>
     </div><aside class="card sticky-card"><h2>Registration</h2>
@@ -475,7 +490,7 @@ function signOut() {
   endSession();session=null;pendingConfirm=null;
   document.querySelectorAll('dialog[open]').forEach(item=>item.close());
   ui.search="";ui.category="all";ui.location="all";ui.availability="all";ui.dateRange="all";ui.sort="relevance";
-  ui.feedSearch="";ui.feedCause="all";ui.feedTab="for-you";ui.rosterEvent="";
+  ui.savedOnly=false;ui.rosterEvent="";
   location.hash="#/login";render();document.querySelector('#login-username')?.focus();
 }
 function submitSignIn(form,data) {
@@ -486,7 +501,7 @@ function submitSignIn(form,data) {
   if(!startSession(account)){error.textContent='Allow site storage, then sign in again.';return;}
   applySession();saveState();
   const requested=routeInfo().route;
-  const allowed=new Set(NAV[account.role].map(item=>item[1]).concat(['community','explore','event','about']));
+  const allowed=new Set(NAV[account.role].map(item=>item[1]).concat(['explore','event','about']));
   const destination=allowed.has(requested)?location.hash:'#/dashboard';
   location.hash=destination;render();document.querySelector('#workspace')?.focus({preventScroll:true});
 }
@@ -497,11 +512,12 @@ function render() {
   state.unavailableDates=state.unavailableByUser[studentUser().id]||[];
   document.body.classList.toggle("dark",Boolean(state.settings.dark));
   if(route==="account"||route==="login") { location.hash="#/dashboard";return; }
-  const allowed=new Set(NAV[state.role].map((item)=>item[1]).concat(["community","explore","event","about","account","login"]));
+  if (/^#\/?community(?:\/|$)/.test(location.hash)) history.replaceState(null, "", "#/explore");
+  const allowed=new Set(NAV[state.role].map((item)=>item[1]).concat(["explore","event","about","account","login"]));
   const safeRoute=allowed.has(route)?route:"dashboard";
   let content="",title="Dashboard";
-  const views={ progress:()=>progressView(state,currentUser().id),leaderboard:()=>leaderboardView(state,currentUser().id),community:()=>feedView(state,ui,studentUser()), stories:()=>storiesView(state), dashboard:()=>dashboardView(), explore:()=>exploreView(), event:()=>eventDetailView(id), calendar:()=>calendarView(), hours:()=>hoursView(), portfolio:()=>portfolioView(), profile:()=>profileView(), events:()=>eventsView(id,subId), approvals:()=>approvalsView(), roster:()=>rosterView(), communications:()=>communicationsView(), notifications:()=>notificationsView(), reports:()=>reportsView(), people:()=>peopleView(), safety:()=>safetyView(), activity:()=>activityView(), students:()=>studentsView(), help:()=>helpView(), about:()=>aboutView() };
-  const names={progress:"Progress",leaderboard:"School leaderboard",community:"Quests",stories:"Community stories",dashboard:"Dashboard",explore:"Opportunities",event:"Event details",calendar:"Calendar",hours:"Hours",portfolio:"Portfolio",profile:"Profile",events:"Events",approvals:"Approvals",roster:"Roster",communications:"Announcements",notifications:"Notifications",reports:"Reports",people:"People",safety:"Safety",activity:"Audit history",students:"Student hours",help:"Help",about:"About"};
+  const views={ progress:()=>progressView(state,currentUser().id),leaderboard:()=>leaderboardView(state,currentUser().id),stories:()=>storiesView(state), dashboard:()=>dashboardView(), explore:()=>exploreView(), event:()=>eventDetailView(id), calendar:()=>calendarView(), hours:()=>hoursView(), portfolio:()=>portfolioView(), profile:()=>profileView(), events:()=>eventsView(id,subId), approvals:()=>approvalsView(), roster:()=>rosterView(), communications:()=>communicationsView(), notifications:()=>notificationsView(), reports:()=>reportsView(), people:()=>peopleView(), safety:()=>safetyView(), activity:()=>activityView(), students:()=>studentsView(), help:()=>helpView(), about:()=>aboutView() };
+  const names={progress:"Progress",leaderboard:"School leaderboard",stories:"Community stories",dashboard:"Dashboard",explore:"Opportunities",event:"Event details",calendar:"Calendar",hours:"Hours",portfolio:"Portfolio",profile:"Profile",events:"Events",approvals:"Approvals",roster:"Roster",communications:"Announcements",notifications:"Notifications",reports:"Reports",people:"People",safety:"Safety",activity:"Audit history",students:"Student hours",help:"Help",about:"About"};
   try { content=(views[safeRoute]||views.dashboard)(); title=safeRoute==="explore"&&id==="calendar"?"Opportunities calendar":names[safeRoute]||"Dashboard"; }
   catch(error) { console.error(error); content=`${pageHead("This page couldn’t load.")}<a class="button button-primary" href="#/dashboard">Return to dashboard</a>`; title="Error"; }
   app.innerHTML=shell(content,safeRoute); document.title=`${title} | CivicShift`;
@@ -584,7 +600,22 @@ document.addEventListener("click",(event)=>{
   if(action==="toggle-dark") { state.settings.dark=!state.settings.dark; saveState(); render(); }
   if(action==="copy-opportunity-calendar") { copyOpportunityCalendar(); return; }
   if(action==="notification-filter") { ui.notificationFilter=target.dataset.filter; render(); }
-  if(action==="save-event") { const id=target.dataset.event; state.saved=state.saved.includes(id)?state.saved.filter((item)=>item!==id):[...state.saved,id]; saveState(); showToast(state.saved.includes(id)?"Opportunity saved.":"Removed from saved opportunities."); render(); }
+  if (action === "filter-saved-opportunities") {
+    ui.savedOnly = !ui.savedOnly;
+    render();
+    document.querySelector('[data-action="filter-saved-opportunities"]')?.focus({preventScroll:true});
+  }
+  if (action === "save-event") {
+    const id = target.dataset.event;
+    const saved = savedOpportunities();
+    const wasSaved = saved.includes(id);
+    state.savedOpportunitiesByUser[currentUser().id] = wasSaved ? saved.filter(item => item !== id) : [...saved, id];
+    saveState();
+    showToast(wasSaved ? "Removed from saved opportunities." : "Opportunity saved.");
+    render();
+    const replacement = [...document.querySelectorAll('[data-action="save-event"]')].find(button => button.dataset.event === id);
+    (replacement || document.querySelector('[data-action="filter-saved-opportunities"]'))?.focus({preventScroll:true});
+  }
   if(action==="dispute-hour") { const entry=state.hours.find((item)=>item.id===target.dataset.hour); if(entry&&state.role==="student"&&entry.studentId===currentUser().id&&entry.status==="rejected"){entry.status="disputed";addActivity("Hour dispute opened",`${entry.title} · ${entry.hours} hours`,studentUser().name);saveState();render();showToast("Dispute submitted for admin review.");} }
   if(action==="duplicate-event") { const source=getEvent(target.dataset.event); if(!source||!canManage(state,source)){showToast("You can only duplicate your organization’s events.");return;} const copy=clone(source); copy.id=uid("evt"); copy.title=`Copy of ${source.title}`; copy.date="2026-11-21"; copy.createdDate=state.clock.slice(0,10); copy.shifts=copy.shifts.map((shift)=>({...shift,id:uid("sh"),filled:0,backgroundFilled:0})); state.events.unshift(copy); addActivity("Event duplicated",`${source.title} → ${copy.title}`); saveState(); location.hash=`#/events/edit/${copy.id}`; showToast("Event duplicated. Review details before publishing."); }
   if(action==="mark-all-read") { state.notifications.filter((item)=>item.role===state.role&&(!item.userId||item.userId===currentUser().id)).forEach((item)=>item.read=true);saveState();render();showToast("All notifications marked read."); }
@@ -620,7 +651,6 @@ document.addEventListener("submit",(event)=>{
   if(kind==="absence-appeal"){runDomainAction({type:"absence-appeal",absenceId:String(data.get("absenceId")),explanation:String(data.get("explanation"))});return;}
   if(kind==="resolve-absence"){confirmDomain("Finalize this absence review?",{type:"resolve-absence",absenceId:String(data.get("absenceId")),outcome:String(data.get("outcome")),reason:String(data.get("reason"))},"An unexcused outcome deducts 5 reputation points. Excused outcomes remove any previous deduction. Your reason is recorded.");return;}
   if(kind==="correct-hour"){confirmDomain("Correct this time card?",{type:"correct-hour",hourId:String(data.get("hourId")),status:String(data.get("status")),reason:String(data.get("reason"))},"Hours, reputation, quest progress, and school totals will update from the corrected evidence.");return;}
-  if(kind==="feed-filter"){ui.feedSearch=String(data.get("search")).trim();ui.feedCause=String(data.get("cause"));render();document.querySelector("#feed-search")?.focus({preventScroll:true});return;}
   if(kind==="clock"){runDomainAction({type:"clock",value:String(data.get("value"))});return;}
   if(kind==="filters"){ui.search=String(data.get("search")||"").trim();ui.category=String(data.get("category"));ui.location=String(data.get("location"));ui.availability=String(data.get("availability"));ui.sort=String(data.get("sort"));ui.dateRange=String(data.get("dateRange")||"all");render();(document.querySelector(".opportunity-filter-panel summary")||document.querySelector('[data-form="filters"] button[type="submit"]'))?.focus({preventScroll:true});return;}
   if(kind==="profile"){
@@ -683,8 +713,6 @@ function openGoogleCalendar(){const next=state.signups.filter(s=>s.studentId===s
 document.addEventListener("click",event=>{
   if(event.target.closest(".skip-link")){event.preventDefault();document.querySelector("#workspace")?.focus();return;}
   if(!applySession())return;
-  const tab=event.target.closest("[data-feed-tab]");if(tab){ui.feedTab=tab.dataset.feedTab;render();document.querySelector(`[data-feed-tab="${ui.feedTab}"]`)?.focus();}
-  const save=event.target.closest("[data-save-story]");if(save){const id=save.dataset.saveStory,key=studentUser().id,ids=state.savedStories[key]||[];state.savedStories[key]=ids.includes(id)?ids.filter(v=>v!==id):[...ids,id];saveState();render();(document.querySelector(`[data-save-story="${id}"]`)||document.querySelector('[data-feed-tab="saved"]'))?.focus({preventScroll:true});}
   const story=event.target.closest("[data-story-status]");if(story)runDomainAction({type:"story-status",storyId:story.dataset.storyStatus,status:story.dataset.status});
 
 });
@@ -701,5 +729,5 @@ installOpportunitySwipes({
   getView:()=>{if(!session||routeInfo().route!=="explore")return null;const id=routeInfo().id;return id==="calendar"||id==="map"?id:"cards";},
   navigate:view=>{location.hash=view==="cards"?"#/explore":`#/explore/${view}`;}
 });
-if(!location.hash)history.replaceState(null,"",session?(location.pathname.endsWith("portal.html")?"#/dashboard":"#/community"):"#/login");
+if(!location.hash)history.replaceState(null,"",session?(location.pathname.endsWith("portal.html")?"#/dashboard":"#/explore"):"#/login");
 saveState();render();

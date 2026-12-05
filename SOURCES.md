@@ -55,6 +55,5 @@ All new quest icons, badges, game layouts and fictional examples are original HT
 
 ## Opportunity browsing
 
-- Search, open shifts, and saved shifts are visible first. Category, location, eligibility, date, and sort controls sit under **Filters & sort**. [Hick’s Law](https://lawsofux.com/hicks-law/)
 - Each card uses a 44px save button and a clearly labeled **View shifts** button with a 44px minimum height. [Fitts’s Law](https://lawsofux.com/fittss-law/)
 - Search and filters share a bordered panel. Each card also groups its location, time, and eligibility in a separate bordered area. [Law of Common Region](https://lawsofux.com/law-of-common-region/)

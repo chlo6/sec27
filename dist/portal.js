@@ -30,7 +30,7 @@ const dayNumber = (date) => new Date(`${date}T12:00:00`).getDate();
 
 let state = loadState();
 evaluateGame(state);
-const defaultOpportunityFilters = { search: "", savedOnly: false, openOnly: false, category: "all", location: "all", availability: "all", dateRange: "all", sort: "relevance" };
+const defaultOpportunityFilters = { search: "", savedOnly: false, category: "all", location: "all", availability: "all", dateRange: "all", sort: "relevance" };
 let ui = { ...defaultOpportunityFilters, calendarMonth: "2026-10", rosterEvent: "", studentGrade: "all", notificationFilter: "all" };
 let pendingConfirm = null;
 let session = loadSession(state.users);
@@ -252,8 +252,7 @@ function barChart(values, labels) {
 function exploreView() {
   const {id,subId}=routeInfo();
   const view=["calendar","map"].includes(id)?id:"grid";
-  const filterCount = [ui.category !== "all", ui.location !== "all", ui.availability === "match", ui.dateRange !== "all", ui.sort !== "relevance"].filter(Boolean).length;
-  const hasFilters = Boolean(filterCount || ui.search || ui.savedOnly || ui.openOnly);
+  const filterCount = [ui.category, ui.location, ui.availability, ui.dateRange].filter(value => value !== "all").length;
   const student = studentUser();
   const saved = new Set(savedOpportunities());
   let events = state.events.filter((event)=>event.status==="active" && futureShifts(event).length>0);
@@ -271,9 +270,9 @@ function exploreView() {
   if (ui.category!=="all") events=events.filter((event)=>event.category===ui.category);
   if (ui.location!=="all") events=events.filter((event)=>ui.location==="virtual"?/virtual|hybrid/i.test(event.locationType):event.locationType.toLowerCase().includes(ui.location));
   if (ui.dateRange==="week") { const until=new Date(`${state.clock.slice(0,10)}T12:00:00`);until.setDate(until.getDate()+7);const end=`${until.getFullYear()}-${String(until.getMonth()+1).padStart(2,"0")}-${String(until.getDate()).padStart(2,"0")}`;events=events.filter(e=>e.date>state.clock.slice(0,10)&&e.date<=end); }
-  if (ui.openOnly) events=events.filter((event)=>futureOpenSpots(event)>0);
+  if (ui.availability==="open") events=events.filter((event)=>futureOpenSpots(event)>0);
   if (ui.availability==="match") { const eligibleIds=new Set(recommendations(state,student).filter(item=>!item.blocked).map(item=>item.event.id));events=events.filter(event=>eligibleIds.has(event.id)); }
-  const calendarFilters={openOnly:ui.openOnly,allowedShiftIds:ui.availability==="match"?new Set(recommendations(state,student).filter(item=>!item.blocked).map(item=>`${item.event.id}/${item.shift.id}`)):undefined};
+  const calendarFilters={openOnly:ui.availability==="open",allowedShiftIds:ui.availability==="match"?new Set(recommendations(state,student).filter(item=>!item.blocked).map(item=>`${item.event.id}/${item.shift.id}`)):undefined};
   if (ui.sort==="newest") events.sort((a,b)=>(b.createdDate||"").localeCompare(a.createdDate||"")||a.date.localeCompare(b.date));
   if (ui.sort==="date") events.sort((a,b)=>a.date.localeCompare(b.date));
   if (ui.sort==="spots") events.sort((a,b)=>futureOpenSpots(b)-futureOpenSpots(a));
@@ -283,17 +282,12 @@ function exploreView() {
     <div class="opportunity-search" role="search" aria-label="Opportunities"><label class="sr-only" for="search">Search opportunities</label>
       <input type="search" form="opportunity-filters" id="search" name="search" value="${esc(ui.search)}" placeholder="Search opportunities">
       <button type="submit" form="opportunity-filters" class="button button-primary">Search</button></div>
-    <div class="opportunity-quick-filters" role="group" aria-label="Quick filters">
-      <button class="button button-light" type="button" data-action="filter-open-opportunities" aria-pressed="${ui.openOnly}">Open shifts only</button>
-      <button class="button button-light" type="button" data-action="filter-saved-opportunities" aria-pressed="${ui.savedOnly}">Saved only</button>
-      ${hasFilters ? '<button class="button button-link" type="button" data-action="clear-opportunity-filters">Clear filters</button>' : ""}
-    </div>
-    <details class="opportunity-filter-panel">
+    <details class="opportunity-filter-panel"${filterCount || ui.sort !== "relevance" ? " open" : ""}>
       <summary>Filters & sort${filterCount ? ` (${filterCount})` : ""}</summary>
-      <form id="opportunity-filters" class="filter-bar" data-form="filters"><div class="field"><label for="category">Category</label><select id="category" name="category"><option value="all">All categories</option>${CATEGORIES.map((category)=>`<option ${ui.category===category?"selected":""}>${esc(category)}</option>`).join("")}</select></div><div class="field"><label for="location">Location</label><select id="location" name="location"><option value="all">Any location</option><option value="in person" ${ui.location==="in person"?"selected":""}>In person</option><option value="virtual" ${ui.location==="virtual"?"selected":""}>Virtual / hybrid</option></select></div><div class="field"><label for="availability">Eligibility</label><select id="availability" name="availability"><option value="all">Any eligibility</option><option value="match" ${ui.availability==="match"?"selected":""}>Matches my profile</option></select></div><div class="field"><label for="date-range">When</label><select id="date-range" name="dateRange"><option value="all">All upcoming dates</option><option value="week" ${ui.dateRange==="week"?"selected":""}>Next seven days</option></select></div><div class="field"><label for="sort">Sort</label><select id="sort" name="sort"><option value="relevance" ${ui.sort==="relevance"?"selected":""}>Relevance</option><option value="newest" ${ui.sort==="newest"?"selected":""}>Newly posted</option><option value="date" ${ui.sort==="date"?"selected":""}>Date</option><option value="spots" ${ui.sort==="spots"?"selected":""}>Most open spots</option></select></div><button class="button button-primary" type="submit">Apply</button></form></details>
+      <form id="opportunity-filters" class="filter-bar" data-form="filters"><div class="field"><label for="category">Category</label><select id="category" name="category"><option value="all">All categories</option>${CATEGORIES.map((category)=>`<option ${ui.category===category?"selected":""}>${esc(category)}</option>`).join("")}</select></div><div class="field"><label for="location">Location</label><select id="location" name="location"><option value="all">Any location</option><option value="in person" ${ui.location==="in person"?"selected":""}>In person</option><option value="virtual" ${ui.location==="virtual"?"selected":""}>Virtual / hybrid</option></select></div><div class="field"><label for="availability">Shifts</label><select id="availability" name="availability"><option value="all">All shifts</option><option value="open" ${ui.availability==="open"?"selected":""}>Open shifts only</option><option value="match" ${ui.availability==="match"?"selected":""}>Matches my profile</option></select></div><div class="field"><label for="date-range">When</label><select id="date-range" name="dateRange"><option value="all">All upcoming dates</option><option value="week" ${ui.dateRange==="week"?"selected":""}>Next seven days</option></select></div><div class="field"><label for="sort">Sort</label><select id="sort" name="sort"><option value="relevance" ${ui.sort==="relevance"?"selected":""}>Relevance</option><option value="newest" ${ui.sort==="newest"?"selected":""}>Newly posted</option><option value="date" ${ui.sort==="date"?"selected":""}>Date</option><option value="spots" ${ui.sort==="spots"?"selected":""}>Most open spots</option></select></div><button class="button button-primary" type="submit">Apply</button></form></details>
     </section>
     <p class="swipe-hint"><span aria-hidden="true">↔</span> Swipe to switch views</p><section aria-label="Opportunity results">
-    <div class="card-head"><h2 id="opportunity-result-count" tabindex="-1">${events.length} fictional ${events.length === 1 ? "opportunity" : "opportunities"}${view === "calendar" ? " across all dates" : ""}</h2></div>
+    <div class="card-head"><h2>${events.length} fictional ${events.length === 1 ? "opportunity" : "opportunities"}${view === "calendar" ? " across all dates" : ""}</h2><button class="button button-light" type="button" data-action="filter-saved-opportunities" aria-pressed="${ui.savedOnly}">Saved only</button></div>
     ${view==="calendar" ? opportunityCalendarView(events,state.clock,subId,calendarFilters) : view==="map" ? mapView(events) : events.length ? `<div class="event-grid">${events.map(eventCard).join("")}</div>` : emptyState(ui.savedOnly ? "No saved matches" : "No matching opportunities", "Change your filters.")}</section>`;
 }
 
@@ -600,15 +594,6 @@ function render() {
   app.innerHTML=shell(content,safeRoute); document.title=`${title} | CivicShift`;
 }
 
-function updateOpportunityResults(focusSelector, announce = false) {
-  const filtersWereOpen = document.querySelector(".opportunity-filter-panel")?.open;
-  render();
-  const filters = document.querySelector(".opportunity-filter-panel");
-  if (filters && filtersWereOpen) filters.open = true;
-  document.querySelector(focusSelector)?.focus({preventScroll: focusSelector !== "#opportunity-result-count"});
-  const resultCount = document.querySelector("#opportunity-result-count");
-  if (announce && resultCount) showToast(resultCount.textContent);
-}
 
 function showToast(message) {
   const node=document.createElement("div"); node.className="toast"; node.textContent=message; toastRegion.append(node); setTimeout(()=>node.remove(),3200);
@@ -697,16 +682,10 @@ document.addEventListener("click",(event)=>{
   if(action==="toggle-dark") { state.settings.dark=!state.settings.dark; saveState(); render(); }
   if(action==="copy-opportunity-calendar") { copyOpportunityCalendar(); return; }
   if(action==="notification-filter") { ui.notificationFilter=target.dataset.filter; render(); }
-  if (action === "filter-saved-opportunities" || action === "filter-open-opportunities") {
-    if (action === "filter-saved-opportunities") ui.savedOnly = !ui.savedOnly;
-    else ui.openOnly = !ui.openOnly;
-    updateOpportunityResults(`[data-action="${action}"]`, true);
-    return;
-  }
-  if (action === "clear-opportunity-filters") {
-    Object.assign(ui, defaultOpportunityFilters);
-    updateOpportunityResults("#search", true);
-    return;
+  if (action === "filter-saved-opportunities") {
+    ui.savedOnly = !ui.savedOnly;
+    render();
+    document.querySelector('[data-action="filter-saved-opportunities"]')?.focus({preventScroll:true});
   }
   if (action === "save-event") {
     const id = target.dataset.event;
@@ -760,7 +739,8 @@ document.addEventListener("submit",(event)=>{
     for (const key of ["category", "location", "availability", "sort", "dateRange"]) {
       ui[key] = String(data.get(key) || defaultOpportunityFilters[key]);
     }
-    updateOpportunityResults("#opportunity-result-count");
+    render();
+    document.querySelector(".opportunity-filter-panel summary")?.focus({preventScroll:true});
     return;
   }
   if(kind==="profile"){

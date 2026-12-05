@@ -63,10 +63,8 @@
 }
 .opportunity-controls .opportunity-search { max-width: none; margin: 0; }
 .opportunity-controls .opportunity-search input { min-height: 44px; font-size: 1rem; }
-.opportunity-quick-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .opportunity-controls .button, .volunteer-opportunity .event-footer .button { font-size: .875rem; }
-.opportunity-quick-filters .button { padding-inline: 12px; }
-.opportunity-quick-filters .button[aria-pressed="true"] {
+[data-action="filter-saved-opportunities"][aria-pressed="true"] {
   color: var(--blue);
   border-color: var(--blue);
   background: var(--blue-soft);

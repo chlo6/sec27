@@ -11,7 +11,7 @@ import { opportunityCalendarView } from "./opportunity-calendar.js?v=3";
 import { PUBLIC_CALENDAR_URL } from "./opportunity-feed.js";
 import { TEST_ACCOUNTS, DEMO_PASSWORD, authenticate, loadSession, startSession, endSession } from "./local-session.js?v=1";
 import { installPhotoGaze } from "./photo-gaze.js?v=3";
-import { opportunityGallery, opportunityViewLinks, opportunityPhoto, opportunityPhotoAlt } from "./opportunity-gallery.js?v=1";
+import { opportunityGallery, opportunityViewLinks, opportunityPhoto, opportunityPhotoAlt, opportunityIcon } from "./opportunity-gallery.js?v=2";
 import { installOpportunitySwipes } from "./opportunity-swipe.js?v=1";
 import { eventCarousel, installEventCarousel } from "./event-carousel.js?v=2";
 
@@ -283,17 +283,17 @@ function exploreView() {
   if (ui.sort==="relevance") { const scoreMap=new Map(recommendedEvents(student,99).map((item)=>[item.event.id,item.score])); events.sort((a,b)=>(scoreMap.get(b.id)||0)-(scoreMap.get(a.id)||0)); }
   if (id === "board") history.replaceState(null, "", "#/explore");
   ui.lastExplore = location.hash || "#/explore";
-  const savedToggle = `<button class="button button-light" type="button" data-action="filter-saved-opportunities" aria-pressed="${ui.savedOnly}">Saved only</button>`;
+  const savedToggle = `<button class="button button-light" type="button" data-action="filter-saved-opportunities" aria-pressed="${ui.savedOnly}">${opportunityIcon("saved")}Saved only</button>`;
   const heading = {grid: "Opportunities", calendar: "Opportunity calendar", map: "Opportunity map"}[view];
   const description = {calendar: "Choose a shift to see the volunteer brief.", map: "Explore shifts by location, including online opportunities."}[view];
   return `<div class="opportunity-workspace" data-opportunity-view="${view}">
     <header class="opportunity-workspace-head"><div><h1>${heading}</h1>${description ? `<p>${description}</p>` : ""}</div>${opportunityViewLinks(view)}</header>
     <section class="opportunity-controls" aria-label="Search and filter opportunities">
     <div class="opportunity-search" role="search" aria-label="Opportunities"><label class="sr-only" for="search">Search opportunities</label>
-      <input type="search" form="opportunity-filters" id="search" name="search" value="${esc(ui.search)}" placeholder="Search opportunities">
+      <span class="opportunity-search-field">${opportunityIcon("search")}<input type="search" form="opportunity-filters" id="search" name="search" value="${esc(ui.search)}" placeholder="Search opportunities"></span>
       <button type="submit" form="opportunity-filters" class="button button-primary">Search</button></div>
     <details class="opportunity-filter-panel"${filterCount || ui.sort !== "relevance" ? " open" : ""}>
-      <summary>Filters & sort${filterCount ? ` (${filterCount})` : ""}</summary>
+      <summary>${opportunityIcon("filter")}Filters & sort${filterCount ? ` (${filterCount})` : ""}</summary>
       <form id="opportunity-filters" class="filter-bar" data-form="filters"><div class="field"><label for="category">Category</label><select id="category" name="category"><option value="all">All categories</option>${CATEGORIES.map((category)=>`<option ${ui.category===category?"selected":""}>${esc(category)}</option>`).join("")}</select></div><div class="field"><label for="location">Location</label><select id="location" name="location"><option value="all">Any location</option><option value="in person" ${ui.location==="in person"?"selected":""}>In person</option><option value="virtual" ${ui.location==="virtual"?"selected":""}>Virtual / hybrid</option></select></div><div class="field"><label for="availability">Shifts</label><select id="availability" name="availability"><option value="all">All shifts</option><option value="open" ${ui.availability==="open"?"selected":""}>Open shifts only</option><option value="match" ${ui.availability==="match"?"selected":""}>Matches my profile</option></select></div><div class="field"><label for="date-range">When</label><select id="date-range" name="dateRange"><option value="all">All upcoming dates</option><option value="week" ${ui.dateRange==="week"?"selected":""}>Next seven days</option></select></div><div class="field"><label for="sort">Sort</label><select id="sort" name="sort"><option value="relevance" ${ui.sort==="relevance"?"selected":""}>Relevance</option><option value="newest" ${ui.sort==="newest"?"selected":""}>Newly posted</option><option value="date" ${ui.sort==="date"?"selected":""}>Date</option><option value="spots" ${ui.sort==="spots"?"selected":""}>Most open spots</option></select></div><button class="button button-primary" type="submit">Apply</button></form></details>
     ${savedToggle}</section>
     ${view === "grid" ? opportunityGallery(events, ui.savedOnly) : `<section class="photo-results" aria-label="Opportunity results">
